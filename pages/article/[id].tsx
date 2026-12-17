@@ -4,12 +4,17 @@ import Article, { ArticleHeader, ArticleBody } from "@/components/article";
 import Navbar from "@/components/navbar";
 import SEOHead from "@/components/SEOHead";
 import AuthorByline, { AuthorBylineLegacy } from "@/components/AuthorByline";
+import ShareButtons from "@/components/ShareButtons";
+import ArticleTags from "@/components/TagBadge";
+import RelatedArticles from "@/components/RelatedArticles";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import Head from "next/head";
-import type { Article as ArticleType, AuthorSummary } from '@/types';
+import type { Article as ArticleType, AuthorSummary, Tag } from '@/types';
 import { supabase } from "@/lib/supabase";
 
 interface ArticleWithAuthors extends ArticleType {
     authors?: AuthorSummary[];
+    tags?: Tag[];
 }
 
 interface ArticlePageProps {
@@ -127,38 +132,55 @@ export default function Page({ article, error }: ArticlePageProps) {
 
             <Navbar />
 
+            <Breadcrumbs items={[
+                { label: 'Home', href: '/' },
+                ...(article.article_type ? [{ label: article.article_type.charAt(0).toUpperCase() + article.article_type.slice(1), href: article.article_type === 'research' ? '/research' : '/topics' }] : []),
+                { label: article.title },
+            ]} />
+
             <Article>
                 <ArticleHeader title={article.title} subtitle={article.excerpt} />
 
-                {/* Author Byline */}
-                {article.authors && article.authors.length > 0 ? (
-                    <AuthorByline
-                        authors={article.authors}
-                        publishedAt={article.published_at}
-                        updatedAt={article.updated_at}
+                <div className="article-meta-bar">
+                    <div className="article-meta-bar__byline">
+                        {article.authors && article.authors.length > 0 ? (
+                            <AuthorByline
+                                authors={article.authors}
+                                publishedAt={article.published_at}
+                                updatedAt={article.updated_at}
+                                showAvatars={true}
+                                size="small"
+                            />
+                        ) : article.author_name ? (
+                            <AuthorBylineLegacy
+                                authorName={article.author_name}
+                                publishedAt={article.published_at}
+                            />
+                        ) : null}
+                    </div>
+                    <ShareButtons
+                        url={article.slug ? `/articles/${article.slug}` : `/article/${article.easyid}`}
+                        title={article.title}
+                        excerpt={article.excerpt}
                     />
-                ) : article.author_name ? (
-                    <AuthorBylineLegacy
-                        authorName={article.author_name}
-                        publishedAt={article.published_at}
-                    />
-                ) : null}
+                </div>
 
                 {article.featured_image_url && (
                     <div className="ArticleFeaturedImage">
                         <img
                             src={article.featured_image_url}
                             alt={article.title}
-                            style={{
-                                width: '100%',
-                                height: 'auto',
-                                marginBottom: '2.5rem'
-                            }}
                         />
                     </div>
                 )}
                 <ArticleBody articleContent={article.content} />
+
+                {article.tags && article.tags.length > 0 && (
+                    <ArticleTags tags={article.tags} />
+                )}
             </Article>
+
+            <RelatedArticles articleId={article.id} />
         </>
     );
 }
@@ -221,6 +243,32 @@ export const getServerSideProps: GetServerSideProps<ArticlePageProps> = async (c
             console.log('Authors not available:', authorErr);
         }
 
+        // Fetch tags for this article
+        let tags: Tag[] = [];
+
+        try {
+            const { data: tagLinks, error: tagError } = await supabase
+                .from('article_tags')
+                .select(`
+                    tags (
+                        id,
+                        name,
+                        slug,
+                        description,
+                        color
+                    )
+                `)
+                .eq('article_id', article.id);
+
+            if (!tagError && tagLinks && tagLinks.length > 0) {
+                tags = (tagLinks as Array<{ tags: Tag | null }>)
+                    .filter(link => link.tags !== null)
+                    .map(link => link.tags as Tag);
+            }
+        } catch (tagErr) {
+            console.log('Tags not available:', tagErr);
+        }
+
         // Set cache headers
         context.res.setHeader(
             'Cache-Control',
@@ -229,7 +277,8 @@ export const getServerSideProps: GetServerSideProps<ArticlePageProps> = async (c
 
         const articleWithAuthors: ArticleWithAuthors = {
             ...article,
-            authors
+            authors,
+            tags
         };
 
         return {

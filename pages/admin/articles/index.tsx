@@ -20,11 +20,14 @@ function ArticlesListPage() {
 
   const fetchArticles = async () => {
     try {
-      const res = await fetch('/api/admin/articles');
-      if (!res.ok) throw new Error('Failed to fetch articles');
+      // Drafts are only returned to admins (enforced by row level security).
+      const { data, error } = await supabase
+        .from('articles')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-      const response = await res.json();
-      setArticles(response.data || []);
+      if (error) throw error;
+      setArticles((data as Article[]) || []);
     } catch (error) {
       console.error('Error fetching articles:', error);
     } finally {

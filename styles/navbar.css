@@ -1,7 +1,7 @@
 @import 'globals.css';
 
 /* NAVIGATION */
-nav {
+#site-nav {
     background: var(--white);
     border-bottom: 2px solid var(--neutral-900);
     padding: 1.25rem 1rem;

@@ -1,5 +1,4 @@
-
-import React, { JSX, useEffect } from 'react';
+import React, { JSX } from 'react';
 import Image from 'next/image';
 import { Interweave, Node as InterweaveNode } from 'interweave';
 import type { Article } from '@/types';
@@ -58,13 +57,15 @@ export const ArticleHeader = ({ title, subtitle }: { title: string, subtitle: st
   );
 }
 
-// Track heading IDs to handle duplicates (like Wikipedia does)
-let headingIdCounts: Record<string, number> = {};
-
 /**
- * Transform function for Interweave to add anchor IDs and links to headings
+ * Builds an Interweave transform that adds anchor IDs and links to headings.
+ * Each article render gets its own counter so duplicate headings become
+ * "intro", "intro-2", ... (like Wikipedia) without sharing state between requests.
  */
-function transformHeadings(node: HTMLElement, children: InterweaveNode[]): React.ReactNode {
+function makeHeadingTransform() {
+  const headingIdCounts: Record<string, number> = {};
+
+  return function transformHeadings(node: HTMLElement, children: InterweaveNode[]): React.ReactNode {
     const tagName = node.tagName.toLowerCase();
 
     // Only process heading elements
@@ -103,23 +104,15 @@ function transformHeadings(node: HTMLElement, children: InterweaveNode[]): React
             </a>
         </HeadingTag>
     );
+  };
 }
 
-// todo: expand article body to accept more complex content
 export const ArticleBody = ({ articleContent }: { articleContent: string }) => {
-    // Reset heading ID counts when component renders (for new article)
-    useEffect(() => {
-        headingIdCounts = {};
-    }, [articleContent]);
-
-    // Reset counts at start of render
-    headingIdCounts = {};
-
     return (
         <article className='ArticleBody'>
             <Interweave
                 content={articleContent}
-                transform={transformHeadings}
+                transform={makeHeadingTransform()}
             />
         </article>
     );

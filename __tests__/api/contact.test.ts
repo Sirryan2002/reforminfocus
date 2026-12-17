@@ -3,11 +3,11 @@ import { NextApiRequest, NextApiResponse } from 'next';
 
 // Mock the Supabase client
 jest.mock('@/lib/supabase', () => ({
-  supabase: {
+  getAdminClient: () => ({
     from: jest.fn(() => ({
       insert: jest.fn(() => ({ error: null })),
     })),
-  },
+  }),
 }));
 
 // Mock the rate limiter
