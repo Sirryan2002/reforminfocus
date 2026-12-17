@@ -11,7 +11,7 @@ type StorageFile = {
   updated_at: string;
   created_at: string;
   last_accessed_at: string;
-  metadata: Record<string, any>;
+  metadata: { size?: number; mimetype?: string } | null;
 };
 
 function ImageManagerPage() {

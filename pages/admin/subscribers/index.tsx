@@ -5,6 +5,7 @@ import { withAuth } from '@/lib/withAuth';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
+import type { SubscriberPreferences } from '@/types';
 
 type Subscriber = Database['public']['Tables']['subscribers']['Row'];
 
@@ -94,7 +95,7 @@ function SubscribersPage() {
 
     const csvHeaders = ['Email', 'Status', 'Subscribed Date', 'Weekly Newsletter', 'Article Alerts', 'Research Updates'];
     const csvRows = filteredSubscribers.map(sub => {
-      const prefs = sub.preferences as any || {};
+      const prefs = (sub.preferences || {}) as SubscriberPreferences;
       return [
         sub.email,
         sub.is_active ? 'Active' : 'Inactive',
@@ -342,7 +343,7 @@ function SubscribersPage() {
               </thead>
               <tbody>
                 {filteredSubscribers.map((subscriber) => {
-                  const prefs = subscriber.preferences as any || {};
+                  const prefs = (subscriber.preferences || {}) as SubscriberPreferences;
                   return (
                     <tr key={subscriber.id} style={{ borderBottom: '1px solid var(--neutral-200)' }}>
                       <td style={{ padding: '1rem' }}>
@@ -528,7 +529,7 @@ function SubscribersPage() {
                     Email Preferences
                   </div>
                   {(() => {
-                    const prefs = selectedSubscriber.preferences as any || {};
+                    const prefs = (selectedSubscriber.preferences || {}) as SubscriberPreferences;
                     return (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>

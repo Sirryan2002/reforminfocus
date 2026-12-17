@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import validator from 'validator';
-import { supabase } from '@/lib/supabase';
+import { getAdminClient } from '@/lib/supabase';
 import { contactRateLimiter } from '@/lib/rateLimit';
 import type { ApiResponse, ContactFormData, ContactSubmissionInsert } from '@/types';
 
@@ -43,7 +43,8 @@ export default async function handler(
       is_read: false,
     };
 
-    const { error } = await supabase.from('contact_submissions').insert(submission as never);
+    // Contact messages are private, so this runs with the server-only service key.
+    const { error } = await getAdminClient().from('contact_submissions').insert(submission as never);
 
     if (error) throw error;
 

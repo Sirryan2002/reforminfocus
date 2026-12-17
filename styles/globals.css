@@ -58,7 +58,8 @@ body {
 /* Skip to main content link (for screen readers and keyboard navigation) */
 .skip-to-content {
     position: absolute;
-    top: -40px;
+    top: 0;
+    transform: translateY(-100%);
     left: 0;
     background: var(--primary-blue);
     color: var(--white);
@@ -67,11 +68,11 @@ body {
     border-radius: 0 0 4px 0;
     font-weight: bold;
     z-index: 9999;
-    transition: top 0.2s ease;
+    transition: transform 0.2s ease;
 }
 
 .skip-to-content:focus {
-    top: 0;
+    transform: translateY(0);
 }
 
 /* Focus visible states for all interactive elements */

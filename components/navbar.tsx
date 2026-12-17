@@ -1,6 +1,14 @@
 import { JSX, useState, useEffect } from 'react';
 import Link from 'next/link';
 
+// Hidden for now (pages still exist): /topics, /understanding-reform, /research.
+// The logo links home.
+const NAV_LINKS = [
+    { href: '/articles', label: 'Posts' },
+    { href: '/subscribe', label: 'Subscribe' },
+    { href: '/search', label: 'Search' },
+];
+
 /**
  * Navbar component for the Reform in Focus website.
  * Provides navigation links to various sections of the site.
@@ -38,19 +46,16 @@ export default function Navbar(): JSX.Element {
             <a href="#main-content" className="skip-to-content">
                 Skip to main content
             </a>
-            <nav aria-label="Main navigation">
+            <nav aria-label="Main navigation" id='site-nav'>
                 <div className="container">
                 <div className="nav-container">
                     <Logo />
 
                     {/* Desktop Navigation */}
                     <ul className="nav-links">
-                        <li><Link href="/">Home</Link></li>
-                        <li><Link href="/topics">Explore Topics</Link></li>
-                        <li><Link href="/understanding-reform">Understanding Reform</Link></li>
-                        <li><Link href="/research">Research</Link></li>
-                        <li><Link href="/subscribe">Subscribe</Link></li>
-                        <li><Link href="/search">Search</Link></li>
+                        {NAV_LINKS.map(({ href, label }) => (
+                            <li key={href}><Link href={href}>{label}</Link></li>
+                        ))}
                     </ul>
 
                     {/* Mobile Hamburger Button */}
@@ -70,12 +75,9 @@ export default function Navbar(): JSX.Element {
                 {mobileMenuOpen && (
                     <div className="mobile-menu">
                         <ul className="mobile-nav-links">
-                            <li><Link href="/" onClick={closeMobileMenu}>Home</Link></li>
-                            <li><Link href="/topics" onClick={closeMobileMenu}>Explore Topics</Link></li>
-                            <li><Link href="/understanding-reform" onClick={closeMobileMenu}>Understanding Reform</Link></li>
-                            <li><Link href="/research" onClick={closeMobileMenu}>Research</Link></li>
-                            <li><Link href="/subscribe" onClick={closeMobileMenu}>Subscribe</Link></li>
-                            <li><Link href="/search" onClick={closeMobileMenu}>Search</Link></li>
+                            {NAV_LINKS.map(({ href, label }) => (
+                                <li key={href}><Link href={href} onClick={closeMobileMenu}>{label}</Link></li>
+                            ))}
                         </ul>
                     </div>
                 )}

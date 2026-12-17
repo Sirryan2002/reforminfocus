@@ -63,7 +63,7 @@ function ClustersPage() {
             return { ...clusterTyped, tags: [] };
           }
 
-          const tagIds = clusterTagsData.map((ct: any) => ct.tag_id as string);
+          const tagIds = (clusterTagsData as { tag_id: number }[]).map((ct) => ct.tag_id);
           const { data: tagsData } = await supabase
             .from('tags')
             .select('*')

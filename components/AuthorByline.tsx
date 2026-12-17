@@ -181,10 +181,7 @@ const styles: { [key: string]: React.CSSProperties } = {
   container: {
     display: 'flex',
     alignItems: 'center',
-    gap: '1rem',
-    marginBottom: '1.5rem',
-    paddingBottom: '1.5rem',
-    borderBottom: '1px solid var(--neutral-200)'
+    gap: '0.75rem',
   },
   avatarContainer: {
     display: 'flex',

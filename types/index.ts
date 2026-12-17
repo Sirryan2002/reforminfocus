@@ -6,8 +6,6 @@ export type Tag = Database['public']['Tables']['tags']['Row'];
 export type Cluster = Database['public']['Tables']['clusters']['Row'];
 export type Subscriber = Database['public']['Tables']['subscribers']['Row'];
 export type ContactSubmission = Database['public']['Tables']['contact_submissions']['Row'];
-export type User = Database['public']['Tables']['users']['Row'];
-export type Bookmark = Database['public']['Tables']['bookmarks']['Row'];
 export type Author = Database['public']['Tables']['authors']['Row'];
 export type ArticleAuthor = Database['public']['Tables']['article_authors']['Row'];
 

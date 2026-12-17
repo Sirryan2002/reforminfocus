@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import validator from 'validator';
-import { supabase } from '@/lib/supabase';
+import { getAdminClient } from '@/lib/supabase';
 import { subscribeRateLimiter } from '@/lib/rateLimit';
 import type { ApiResponse, SubscriberPreferences } from '@/types';
 
@@ -29,6 +29,9 @@ export default async function handler(
   }
 
   try {
+    // Subscribers are private, so this runs with the server-only service key.
+    const supabase = getAdminClient();
+
     // Check if subscriber already exists
     const { data: existing } = await supabase
       .from('subscribers')

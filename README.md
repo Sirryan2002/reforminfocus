@@ -1,40 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# Reform in Focus
 
-## Getting Started
+Source for [blog.ryanlongo.net](https://blog.ryanlongo.net), a blog about K-12 education reform in Michigan.
 
-First, run the development server:
+Built with Next.js (Pages Router), TypeScript and Supabase, hosted on Vercel.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Running it locally
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. `npm install`
+2. Create `.env.local` with the variables listed in `.env.production.example`.
+3. `npm run dev` and open http://localhost:3000
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+`npm run lint`, `npm test` and `npx tsc --noEmit` should all pass before deploying.
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+## Setting up the database
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
+1. Create a Supabase project.
+2. In the SQL editor, run [`supabase/setup.sql`](supabase/setup.sql). It creates the tables, security rules and image buckets, and seeds the topic clusters and tags.
+3. If you sign in to `/admin` with an email other than the one seeded at the bottom of that file, add it:
+   `insert into admin_emails (email) values ('you@example.com');`
+4. For Google sign-in, enable the Google provider under Authentication > Sign In / Providers and add `https://<your-domain>/admin/auth/callback` to the redirect URLs.
 
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Keeping it running
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+- **Keep-alive:** Vercel Cron calls `/api/cron/keep-alive` once a day (see `vercel.json`) so a free Supabase project doesn't pause from inactivity. Set `CRON_SECRET` in Vercel.
+- **Backups:** `.github/workflows/db-backup.yml` dumps the database every Monday and stores it, encrypted, as a workflow artifact for 90 days. It needs the `SUPABASE_DB_URL` and `BACKUP_PASSPHRASE` repository secrets; restore steps are in the file. Uploaded images aren't included.

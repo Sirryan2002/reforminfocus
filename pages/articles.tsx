@@ -1,89 +1,69 @@
-import Navbar from "@/components/navbar";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import Article, { ArticleHeader, ArticleBody, ArticleFigure, articleType } from "@/components/article";
-import { useEffect, useState } from "react";
+import type { GetServerSideProps } from 'next';
+import Link from 'next/link';
+import Navbar from '@/components/navbar';
+import SEOHead from '@/components/SEOHead';
+import { supabase } from '@/lib/supabase';
+import type { Article } from '@/types';
+import styles from '@/styles/Posts.module.css';
 
+type PostSummary = Pick<
+  Article,
+  'id' | 'easyid' | 'slug' | 'title' | 'excerpt' | 'published_at' | 'read_time_minutes'
+>;
 
+const formatDate = (date: string | null) =>
+  date
+    ? new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+    : '';
 
-export default function Articles() {
-
-    return (
-    <>
-        <Navbar />
-        <ArticleList />
-    </>);
-}
-
-
-
-const ArticleList = () => {
-    const [articles, setArticles] = useState<articleType[]>([]);
-    const [loading, setLoading] = useState(true);
-
-
-
-
-    useEffect(() => {
-        const fetchArticles = async () => {
-            try {
-                const res = await fetch('/api/getArticles');
-                if (!res.ok) {
-                    throw new Error('Failed to fetch articles');
-                }
-                const response = await res.json();
-                console.log('Fetched articles:', response.data);
-                setArticles(response.data);
-
-            } catch (error) {
-                console.error('Error fetching articles:', error);
-            }
-        };
-
-        fetchArticles().finally(() => setLoading(false));
-    }, []);
-
-
-    if (loading) {
-        return (
-            <>
-                <div className="loading-container">
-                    <div className="loading-spinner"></div>
-                    <p>Loading Articles...</p>
-                </div>
-            </>
-        );
-    }
-
-    return (
-        <div>
-            <p>{articles.length} articles found</p>
-            {articles.map((article: articleType) => (
-                <ArticleCard 
-                    key={article.id}
-                    title={article.title}
-                    subtitle={article.slug}
-                    shortcontent={article.excerpt}
-                />
-            ))}
-        </div>
-    );
-};
-
-// 
-// Article Header component
-//
-export const ArticleCard = ({ title, subtitle, shortcontent }: { title: string, subtitle: string, shortcontent: string }) => {
+export default function Posts({ posts }: { posts: PostSummary[] }) {
   return (
-    <div>
-        <header className='ArticleHeader'>
-            <hgroup>
-            <h3>{title}</h3>
-            <p>{subtitle}</p>
-            </hgroup>
-        </header>
-        <article className="">
-            {shortcontent}
-        </article>
-    </div>
+    <>
+      <SEOHead
+        title="Posts"
+        description="Every Reform in Focus post, newest first."
+        canonical="/articles"
+      />
+      <Navbar />
+
+      <main id="main-content" className={styles.page}>
+        <h1 className={styles.heading}>Posts</h1>
+
+        {posts.length === 0 ? (
+          <p className={styles.empty}>No posts yet.</p>
+        ) : (
+          <ol className={styles.list}>
+            {posts.map((post) => (
+              <li key={post.id} className={styles.post}>
+                <Link href={post.slug ? `/articles/${post.slug}` : `/article/${post.easyid}`}>
+                  <h2 className={styles.title}>{post.title}</h2>
+                </Link>
+                <p className={styles.meta}>
+                  {formatDate(post.published_at)}
+                  {post.read_time_minutes ? ` · ${post.read_time_minutes} min read` : ''}
+                </p>
+                {post.excerpt && <p className={styles.excerpt}>{post.excerpt}</p>}
+              </li>
+            ))}
+          </ol>
+        )}
+      </main>
+    </>
   );
 }
+
+export const getServerSideProps: GetServerSideProps = async ({ res }) => {
+  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+
+  const { data, error } = await supabase
+    .from('articles')
+    .select('id, easyid, slug, title, excerpt, published_at, read_time_minutes')
+    .eq('published', true)
+    .order('published_at', { ascending: false });
+
+  if (error) {
+    console.error('Error loading posts:', error);
+  }
+
+  return { props: { posts: data ?? [] } };
+};

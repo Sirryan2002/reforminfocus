@@ -29,8 +29,7 @@ export async function getCurrentUser() {
 
 /**
  * Check if the current user is an admin
- * This checks if a user exists in the users table
- * If the is_admin() RPC function doesn't exist, this falls back to checking the users table
+ * Admins are the accounts listed in the admin_emails table (see supabase/setup.sql).
  */
 export async function checkIsAdmin(): Promise<boolean> {
   const user = await getCurrentUser();
@@ -45,26 +44,12 @@ export async function checkIsAdmin(): Promise<boolean> {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .rpc('is_admin', { user_id: user.id } as any);
 
-    if (!rpcError && rpcData !== null) {
-      return rpcData === true;
-    }
-
-    // Fallback: Check users table directly
-    // This assumes you have a users table with the user's ID
-    const { data: userData, error: userError } = await supabase
-      .from('users')
-      .select('id')
-      .eq('id', user.id)
-      .maybeSingle();
-
-    if (userError) {
-      console.error('Error checking users table:', userError);
-      // If user is in auth but not in users table, they're not an admin
+    if (rpcError) {
+      console.error('Error checking admin status:', rpcError);
       return false;
     }
 
-    // If user exists in users table, they're an admin
-    return userData !== null;
+    return rpcData === true;
   } catch (error) {
     console.error('Error in checkIsAdmin:', error);
     return false;

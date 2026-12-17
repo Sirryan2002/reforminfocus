@@ -198,52 +198,6 @@ export type Database = {
           is_read?: boolean
         }
       }
-      users: {
-        Row: {
-          id: string
-          email: string
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id: string
-          email: string
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          email?: string
-          created_at?: string
-          updated_at?: string
-        }
-      }
-      bookmarks: {
-        Row: {
-          id: number
-          user_id: string
-          article_id: number
-          memo: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: number
-          user_id: string
-          article_id: number
-          memo?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: number
-          user_id?: string
-          article_id?: number
-          memo?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-      }
       authors: {
         Row: {
           id: number
