@@ -25,7 +25,9 @@ jobs:
     steps:
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Pinned: "latest" asks the GitHub API and fails when it is rate limited.
+          # Stay on 2.x; 3.x deprecates the --db-url flag used below.
+          version: 2.122.1
 
       - name: Dump database
         env:
