@@ -45,3 +45,6 @@ next-env.d.ts
 /dev_docs/
 
 /.claude/
+
+# local data analysis (not part of the site)
+/data-analysis/

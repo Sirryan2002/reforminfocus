@@ -6,6 +6,7 @@ import AdminLayout from '@/components/admin/AdminLayout';
 import TiptapEditor from '@/components/admin/TiptapEditor';
 import ImageUploader from '@/components/admin/ImageUploader';
 import AuthorSelector from '@/components/admin/AuthorSelector';
+import AIDisclosureField from '@/components/admin/AIDisclosureField';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
 
@@ -25,6 +26,7 @@ function NewArticlePage() {
     meta_description: '',
     published: false,
     pinned: false,
+    ai_disclosure: '',
   });
   const [status, setStatus] = useState<'idle' | 'saving' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
@@ -89,6 +91,7 @@ function NewArticlePage() {
         published: shouldPublish,
         published_at: shouldPublish ? new Date().toISOString() : null,
         pinned: formData.pinned,
+        ai_disclosure: formData.ai_disclosure.trim() || null,
       };
 
       const { data: newArticleData, error } = await supabase
@@ -489,6 +492,14 @@ function NewArticlePage() {
             <TiptapEditor
               content={formData.content}
               onChange={(html) => setFormData({ ...formData, content: html })}
+            />
+          </div>
+
+          {/* AI Disclosure */}
+          <div style={{ marginBottom: '1.5rem' }}>
+            <AIDisclosureField
+              value={formData.ai_disclosure}
+              onChange={(text) => setFormData(prev => ({ ...prev, ai_disclosure: text }))}
             />
           </div>
 

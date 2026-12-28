@@ -77,6 +77,43 @@
     margin-left: 0;
 }
 
+/* AI disclosure - collapsed note at the end of an article */
+.ai-disclosure {
+    margin: 2.5rem 0 1rem;
+    border-top: 1px solid var(--neutral-300);
+    border-bottom: 1px solid var(--neutral-300);
+    padding: 0.75rem 0;
+}
+
+.ai-disclosure__summary {
+    cursor: pointer;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--neutral-700);
+}
+
+.ai-disclosure__summary:hover,
+.ai-disclosure__summary:focus-visible {
+    color: var(--neutral-900);
+}
+
+.ai-disclosure__body {
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--neutral-700);
+}
+
+.ai-disclosure__body p {
+    margin: 0 0 0.75rem;
+}
+
+.ai-disclosure__body p:last-child {
+    margin-bottom: 0;
+}
+
 /* Article Body - Classic Newspaper Typography */
 .ArticleBody {
     font-size: 1.125rem;

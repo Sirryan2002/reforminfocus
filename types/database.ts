@@ -27,6 +27,7 @@ export type Database = {
           article_type: 'topic' | 'research' | 'opinion' | 'understanding'
           easyid: number | null
           pinned: boolean | null
+          ai_disclosure: string | null
         }
         Insert: {
           id?: number
@@ -44,6 +45,7 @@ export type Database = {
           article_type?: 'topic' | 'research' | 'opinion' | 'understanding'
           easyid?: number | null
           pinned?: boolean | null
+          ai_disclosure?: string | null
         }
         Update: {
           id?: number
@@ -61,6 +63,7 @@ export type Database = {
           article_type?: 'topic' | 'research' | 'opinion' | 'understanding'
           easyid?: number | null
           pinned?: boolean | null
+          ai_disclosure?: string | null
         }
       }
       tags: {

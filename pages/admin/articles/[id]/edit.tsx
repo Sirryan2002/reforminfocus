@@ -5,6 +5,7 @@ import { withAuth } from '@/lib/withAuth';
 import AdminLayout from '@/components/admin/AdminLayout';
 import TiptapEditor from '@/components/admin/TiptapEditor';
 import AuthorSelector from '@/components/admin/AuthorSelector';
+import AIDisclosureField from '@/components/admin/AIDisclosureField';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
 
@@ -26,6 +27,7 @@ function EditArticlePage() {
     published: false,
     pinned: false,
     featured_image_url: null as string | null,
+    ai_disclosure: '',
   });
   const [selectedAuthorIds, setSelectedAuthorIds] = useState<number[]>([]);
   const [status, setStatus] = useState<'loading' | 'idle' | 'saving' | 'error'>('loading');
@@ -62,6 +64,7 @@ function EditArticlePage() {
           published: articleData.published,
           pinned: articleData.pinned || false,
           featured_image_url: articleData.featured_image_url,
+          ai_disclosure: articleData.ai_disclosure || '',
         });
 
         // Fetch existing authors for this article
@@ -142,6 +145,7 @@ function EditArticlePage() {
         published_at: shouldPublish && !article?.published ? new Date().toISOString() : article?.published_at,
         pinned: formData.pinned,
         featured_image_url: formData.featured_image_url,
+        ai_disclosure: formData.ai_disclosure.trim() || null,
       };
 
       const { error } = await supabase
@@ -497,6 +501,14 @@ function EditArticlePage() {
             <TiptapEditor
               content={formData.content}
               onChange={(html) => setFormData({ ...formData, content: html })}
+            />
+          </div>
+
+          {/* AI Disclosure */}
+          <div style={{ marginBottom: '1.5rem' }}>
+            <AIDisclosureField
+              value={formData.ai_disclosure}
+              onChange={(text) => setFormData(prev => ({ ...prev, ai_disclosure: text }))}
             />
           </div>
 

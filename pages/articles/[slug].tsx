@@ -6,6 +6,7 @@ import SEOHead from "@/components/SEOHead";
 import AuthorByline, { AuthorBylineLegacy } from "@/components/AuthorByline";
 import ShareButtons from "@/components/ShareButtons";
 import ArticleTags from "@/components/TagBadge";
+import AIDisclosure from "@/components/AIDisclosure";
 import RelatedArticles from "@/components/RelatedArticles";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Head from "next/head";
@@ -178,6 +179,8 @@ export default function ArticlePage({ article, error }: ArticlePageProps) {
                 {article.tags && article.tags.length > 0 && (
                     <ArticleTags tags={article.tags} />
                 )}
+
+                <AIDisclosure text={article.ai_disclosure} />
             </Article>
 
             <RelatedArticles articleId={article.id} />

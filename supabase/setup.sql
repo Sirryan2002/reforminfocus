@@ -37,9 +37,14 @@ create table if not exists public.articles (
   published          boolean not null default false,
   published_at       timestamptz,
   pinned             boolean not null default false,
+  ai_disclosure      text,
   created_at         timestamptz not null default now(),
   updated_at         timestamptz not null default now()
 );
+
+-- Added after launch; adds the column to databases created before it existed.
+-- ai_disclosure: how AI was used in the article, shown collapsed at its end.
+alter table public.articles add column if not exists ai_disclosure text;
 
 -- easyid is the short number used in /article/[id] links.
 create sequence if not exists public.articles_easyid_seq owned by public.articles.easyid;
@@ -282,9 +287,6 @@ create policy "Admins manage blog images" on storage.objects
 -- Starting data
 -- ---------------------------------------------------------------------------
 
-insert into public.admin_emails (email)
-values ('ryan@ryanlongo.net')
-on conflict do nothing;
 
 insert into public.authors (name, slug, title, social_links)
 values ('Ryan Longo', 'ryan-longo', 'Editor', '{"linkedin": "https://www.linkedin.com/in/ryan-longo-094454239/"}')
