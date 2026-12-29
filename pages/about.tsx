@@ -37,7 +37,7 @@ export default function About({ hasPhoto }: AboutProps) {
     <>
       <SEOHead
         title="About the Author"
-        description="Ryan Longo is a Michigan education data analyst who writes Reform in Focus, plain-language analysis of where Michigan's K-12 education reform is heading."
+        description="Ryan Longo, author of Reform in Focus, has spent more than five years researching and writing about Michigan education policy and finance."
         canonical="/about"
         {...(hasPhoto ? { ogImage: PHOTO_PATH, ogImageAlt: 'Ryan Longo' } : {})}
       />
@@ -65,25 +65,26 @@ export default function About({ hasPhoto }: AboutProps) {
           <div className={styles.prose}>
             <p className={styles.role}>Ryan Longo · Writer, Reform in Focus</p>
             <p>
-              Ryan Longo is a data analyst at Michigan Virtual, where he writes SQL and builds the
-              reports and dashboards that track K-12 online learning across Michigan. He studied
-              economics and education policy at Michigan State University&apos;s James Madison College.
+              Ryan Longo is the author of Reform in Focus. He has spent more than five years following,
+              researching and writing about education policy and finance in Michigan, with experience
+              in both qualitative and quantitative analysis of Michigan&apos;s School Aid Budget and
+              historic federal education law. He holds dual degrees in economics and in social
+              relations &amp; policy from Michigan State University.
             </p>
             <p>
-              Before Michigan Virtual, he was a legislative intern at the Michigan Elementary and
-              Middle School Principals Association (MEMSPA), writing briefs on new education laws for
-              the state&apos;s principals, and a substitute teacher in Lansing Public Schools, which
-              gave him a close look at what policy means in a real classroom. He has presented his
-              work at the Michigan Educational Research Association&apos;s annual conference.
+              Outside of his work on education policy, Ryan is a data analyst at Michigan Virtual,
+              where he helps support K-12 online learning across Michigan. Before joining Michigan
+              Virtual, he spent three months as a substitute teacher in Lansing Public Schools. He is
+              also a teaching artist at All of the Above Hip Hop Academy in downtown Lansing.
             </p>
             <p>
               He started Reform in Focus to explain Michigan education policy in plain language for
-              parents, school board members, administrators and teachers, and to show how separate
-              reforms connect and where they&apos;re heading.
+              anyone interested, from parents and teachers to students, and to help readers have
+              informed conversations about the finer details of our public education system.
             </p>
             <p>
-              The views on this blog are his own and don&apos;t represent Michigan Virtual or any other
-              organization.
+              The views on this blog are his own and don&apos;t represent those of his employers or
+              any other organization.
             </p>
 
             <p className={styles.links}>

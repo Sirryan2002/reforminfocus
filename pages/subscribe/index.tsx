@@ -50,7 +50,7 @@ export default function SubscribePage() {
             Article Alerts
           </h1>
           <p style={{ fontSize: '1.125rem', color: 'var(--neutral-600)', lineHeight: '1.7' }}>
-            Get an email when a new article is published. That&apos;s all: no newsletter, no other mail.
+            Get an email when a new article is published.
           </p>
         </header>
 
