@@ -1,15 +1,11 @@
 import { useState } from 'react';
+import Link from 'next/link';
 import Navbar from '@/components/navbar';
 import SEOHead from '@/components/SEOHead';
 import Button from '@/components/button';
 
 export default function SubscribePage() {
   const [email, setEmail] = useState('');
-  const [preferences, setPreferences] = useState({
-    weekly_newsletter: true,
-    article_alerts: false,
-    research_updates: false,
-  });
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
 
@@ -22,7 +18,7 @@ export default function SubscribePage() {
       const res = await fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, preferences }),
+        body: JSON.stringify({ email }),
       });
 
       if (!res.ok) {
@@ -31,7 +27,7 @@ export default function SubscribePage() {
       }
 
       setStatus('success');
-      setMessage('Successfully subscribed! Check your email to confirm.');
+      setMessage("You're subscribed. You'll get an email when the next article is published.");
       setEmail('');
     } catch (err) {
       setStatus('error');
@@ -42,8 +38,8 @@ export default function SubscribePage() {
   return (
     <>
       <SEOHead
-        title="Subscribe to Reform in Focus Newsletter"
-        description="Subscribe to Reform in Focus for weekly Michigan K-12 education reform updates, analysis, and research. Get policy insights delivered to your inbox."
+        title="Subscribe to Article Alerts"
+        description="Get an email from Reform in Focus when a new article on Michigan K-12 education reform is published. No newsletter, no other mail."
         canonical="/subscribe"
       />
       <Navbar />
@@ -51,10 +47,10 @@ export default function SubscribePage() {
       <main id="main-content" className="container" style={{ maxWidth: '700px', margin: '0 auto', padding: '3rem 1rem' }}>
         <header style={{ marginBottom: '3rem', textAlign: 'center' }}>
           <h1 style={{ fontSize: '2.5rem', marginBottom: '1rem', fontFamily: "'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif" }}>
-            Stay Informed
+            Article Alerts
           </h1>
           <p style={{ fontSize: '1.125rem', color: 'var(--neutral-600)', lineHeight: '1.7' }}>
-            Get Michigan education reform updates delivered to your inbox.
+            Get an email when a new article is published. That&apos;s all: no newsletter, no other mail.
           </p>
         </header>
 
@@ -67,7 +63,7 @@ export default function SubscribePage() {
           }}
         >
           <form onSubmit={handleSubmit}>
-            <div style={{ marginBottom: '2rem' }}>
+            <div style={{ marginBottom: '1.5rem' }}>
               <label
                 htmlFor="email"
                 style={{
@@ -85,6 +81,7 @@ export default function SubscribePage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                autoComplete="email"
                 placeholder="your.email@example.com"
                 style={{
                   width: '100%',
@@ -95,86 +92,6 @@ export default function SubscribePage() {
                   fontFamily: 'inherit',
                 }}
               />
-            </div>
-
-            <div style={{ marginBottom: '2rem' }}>
-              <p style={{ fontWeight: 'bold', marginBottom: '1rem', color: 'var(--neutral-800)' }}>
-                Subscription Preferences
-              </p>
-
-              <label
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  marginBottom: '1rem',
-                  cursor: 'pointer',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={preferences.weekly_newsletter}
-                  onChange={(e) =>
-                    setPreferences({ ...preferences, weekly_newsletter: e.target.checked })
-                  }
-                  style={{ width: '18px', height: '18px', cursor: 'pointer' }}
-                />
-                <div>
-                  <strong>Weekly Newsletter</strong>
-                  <p style={{ fontSize: '0.875rem', color: 'var(--neutral-600)', marginTop: '0.25rem' }}>
-                    Reform roundup every Tuesday morning
-                  </p>
-                </div>
-              </label>
-
-              <label
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  marginBottom: '1rem',
-                  cursor: 'pointer',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={preferences.article_alerts}
-                  onChange={(e) =>
-                    setPreferences({ ...preferences, article_alerts: e.target.checked })
-                  }
-                  style={{ width: '18px', height: '18px', cursor: 'pointer' }}
-                />
-                <div>
-                  <strong>Article Alerts</strong>
-                  <p style={{ fontSize: '0.875rem', color: 'var(--neutral-600)', marginTop: '0.25rem' }}>
-                    Notifications when new articles are published
-                  </p>
-                </div>
-              </label>
-
-              <label
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  cursor: 'pointer',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={preferences.research_updates}
-                  onChange={(e) =>
-                    setPreferences({ ...preferences, research_updates: e.target.checked })
-                  }
-                  style={{ width: '18px', height: '18px', cursor: 'pointer' }}
-                />
-                <div>
-                  <strong>Research Updates</strong>
-                  <p style={{ fontSize: '0.875rem', color: 'var(--neutral-600)', marginTop: '0.25rem' }}>
-                    Alerts for new research publications
-                  </p>
-                </div>
-              </label>
             </div>
 
             <Button
@@ -192,11 +109,12 @@ export default function SubscribePage() {
                 fontWeight: 'bold',
               }}
             >
-              {status === 'loading' ? 'Subscribing...' : 'Subscribe'}
+              {status === 'loading' ? 'Subscribing...' : 'Get Article Alerts'}
             </Button>
 
             {message && (
               <div
+                role="status"
                 style={{
                   marginTop: '1rem',
                   padding: '1rem',
@@ -210,8 +128,13 @@ export default function SubscribePage() {
             )}
           </form>
 
-          <p style={{ fontSize: '0.875rem', color: 'var(--neutral-500)', marginTop: '1.5rem', textAlign: 'center' }}>
-            We respect your privacy. Unsubscribe anytime.
+          <p style={{ fontSize: '0.875rem', color: 'var(--neutral-500)', marginTop: '1.5rem', textAlign: 'center', lineHeight: '1.6' }}>
+            Your email is used only for article alerts and is never sold or shared. Ask to be removed
+            at any time. See the{' '}
+            <Link href="/terms" style={{ color: 'var(--neutral-600)' }}>
+              Terms of Use
+            </Link>
+            .
           </p>
         </section>
       </main>

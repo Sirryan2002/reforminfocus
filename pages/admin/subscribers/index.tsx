@@ -5,7 +5,6 @@ import { withAuth } from '@/lib/withAuth';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
-import type { SubscriberPreferences } from '@/types';
 
 type Subscriber = Database['public']['Tables']['subscribers']['Row'];
 
@@ -93,18 +92,12 @@ function SubscribersPage() {
       sub.email.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    const csvHeaders = ['Email', 'Status', 'Subscribed Date', 'Weekly Newsletter', 'Article Alerts', 'Research Updates'];
-    const csvRows = filteredSubscribers.map(sub => {
-      const prefs = (sub.preferences || {}) as SubscriberPreferences;
-      return [
-        sub.email,
-        sub.is_active ? 'Active' : 'Inactive',
-        new Date(sub.subscribed_at).toLocaleDateString(),
-        prefs.weekly_newsletter ? 'Yes' : 'No',
-        prefs.article_alerts ? 'Yes' : 'No',
-        prefs.research_updates ? 'Yes' : 'No'
-      ].join(',');
-    });
+    const csvHeaders = ['Email', 'Status', 'Subscribed Date'];
+    const csvRows = filteredSubscribers.map(sub => [
+      sub.email,
+      sub.is_active ? 'Active' : 'Inactive',
+      new Date(sub.subscribed_at).toLocaleDateString(),
+    ].join(','));
 
     const csvContent = [csvHeaders.join(','), ...csvRows].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv' });
@@ -139,7 +132,7 @@ function SubscribersPage() {
           <title>Subscribers - Admin - Reform in Focus</title>
           <meta name="robots" content="noindex, nofollow" />
         </Head>
-        <AdminLayout title="Newsletter Subscribers">
+        <AdminLayout title="Article Alert Subscribers">
           <div style={{ textAlign: 'center', padding: '4rem 1rem' }}>
             <div style={{ fontSize: '1.125rem', color: 'var(--neutral-600)' }}>
               Loading subscribers...
@@ -157,7 +150,7 @@ function SubscribersPage() {
         <meta name="robots" content="noindex, nofollow" />
       </Head>
 
-      <AdminLayout title="Newsletter Subscribers">
+      <AdminLayout title="Article Alert Subscribers">
         {/* Stats */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
           <div style={{
@@ -333,9 +326,6 @@ function SubscribersPage() {
                   <th style={{ padding: '0.875rem 1rem', textAlign: 'left', fontWeight: '600', fontSize: '0.875rem' }}>
                     Subscribed
                   </th>
-                  <th style={{ padding: '0.875rem 1rem', textAlign: 'left', fontWeight: '600', fontSize: '0.875rem' }}>
-                    Preferences
-                  </th>
                   <th style={{ padding: '0.875rem 1rem', textAlign: 'right', fontWeight: '600', fontSize: '0.875rem' }}>
                     Actions
                   </th>
@@ -343,7 +333,6 @@ function SubscribersPage() {
               </thead>
               <tbody>
                 {filteredSubscribers.map((subscriber) => {
-                  const prefs = (subscriber.preferences || {}) as SubscriberPreferences;
                   return (
                     <tr key={subscriber.id} style={{ borderBottom: '1px solid var(--neutral-200)' }}>
                       <td style={{ padding: '1rem' }}>
@@ -363,22 +352,6 @@ function SubscribersPage() {
                       </td>
                       <td style={{ padding: '1rem', fontSize: '0.875rem', color: 'var(--neutral-600)' }}>
                         {formatDate(subscriber.subscribed_at)}
-                      </td>
-                      <td style={{ padding: '1rem', fontSize: '0.875rem' }}>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                          {prefs.weekly_newsletter && (
-                            <span style={{ color: 'var(--neutral-700)' }}>📧 Weekly</span>
-                          )}
-                          {prefs.article_alerts && (
-                            <span style={{ color: 'var(--neutral-700)' }}>🔔 Alerts</span>
-                          )}
-                          {prefs.research_updates && (
-                            <span style={{ color: 'var(--neutral-700)' }}>📊 Research</span>
-                          )}
-                          {!prefs.weekly_newsletter && !prefs.article_alerts && !prefs.research_updates && (
-                            <span style={{ color: 'var(--neutral-500)' }}>None</span>
-                          )}
-                        </div>
                       </td>
                       <td style={{ padding: '1rem', textAlign: 'right' }}>
                         <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
@@ -523,45 +496,6 @@ function SubscribersPage() {
                   <div style={{ fontSize: '1rem' }}>
                     {formatDate(selectedSubscriber.subscribed_at)}
                   </div>
-                </div>
-                <div>
-                  <div style={{ fontSize: '0.875rem', color: 'var(--neutral-600)', marginBottom: '0.5rem' }}>
-                    Email Preferences
-                  </div>
-                  {(() => {
-                    const prefs = (selectedSubscriber.preferences || {}) as SubscriberPreferences;
-                    return (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                          <input
-                            type="checkbox"
-                            checked={prefs.weekly_newsletter || false}
-                            readOnly
-                            style={{ width: '18px', height: '18px' }}
-                          />
-                          <span>Weekly Newsletter</span>
-                        </label>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                          <input
-                            type="checkbox"
-                            checked={prefs.article_alerts || false}
-                            readOnly
-                            style={{ width: '18px', height: '18px' }}
-                          />
-                          <span>Article Alerts</span>
-                        </label>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                          <input
-                            type="checkbox"
-                            checked={prefs.research_updates || false}
-                            readOnly
-                            style={{ width: '18px', height: '18px' }}
-                          />
-                          <span>Research Updates</span>
-                        </label>
-                      </div>
-                    );
-                  })()}
                 </div>
               </div>
 

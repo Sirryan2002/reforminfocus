@@ -4,6 +4,9 @@ import { getAdminClient } from '@/lib/supabase';
 import { subscribeRateLimiter } from '@/lib/rateLimit';
 import type { ApiResponse, SubscriberPreferences } from '@/types';
 
+// Article alerts are the only kind of email the site sends.
+const PREFERENCES: SubscriberPreferences = { article_alerts: true };
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse<ApiResponse<null>>
@@ -19,10 +22,7 @@ export default async function handler(
     return; // Rate limiter already sent response
   }
 
-  const { email, preferences } = req.body as {
-    email: string;
-    preferences: SubscriberPreferences;
-  };
+  const { email } = req.body as { email?: string };
 
   if (!email || !validator.isEmail(email)) {
     return res.status(400).json({ error: 'Valid email address is required' });
@@ -47,7 +47,7 @@ export default async function handler(
         .from('subscribers')
         .update({
           is_active: true,
-          preferences: preferences || {},
+          preferences: PREFERENCES,
         } as never)
         .eq('id', typedExisting.id);
 
@@ -62,7 +62,7 @@ export default async function handler(
     const { error: insertError } = await supabase.from('subscribers').insert({
       email,
       is_active: true,
-      preferences: preferences || {},
+      preferences: PREFERENCES,
     } as never);
 
     if (insertError) throw insertError;

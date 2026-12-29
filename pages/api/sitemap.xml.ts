@@ -40,7 +40,9 @@ export default async function handler(
       { url: '/subscribe', changefreq: 'monthly', priority: '0.7' },
       { url: '/search', changefreq: 'monthly', priority: '0.6' },
       { url: '/contact', changefreq: 'monthly', priority: '0.6' },
+      { url: '/about', changefreq: 'yearly', priority: '0.5' },
       { url: '/privacy', changefreq: 'yearly', priority: '0.3' },
+      { url: '/license', changefreq: 'yearly', priority: '0.3' },
       { url: '/terms', changefreq: 'yearly', priority: '0.3' },
     ];
 

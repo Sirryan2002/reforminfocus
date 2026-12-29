@@ -2,6 +2,8 @@ import handler from '@/pages/api/subscribe';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 // Mock the Supabase client
+const mockInsert = jest.fn((row: unknown) => ({ row, error: null }));
+
 jest.mock('@/lib/supabase', () => ({
   getAdminClient: () => ({
     from: jest.fn(() => ({
@@ -10,7 +12,7 @@ jest.mock('@/lib/supabase', () => ({
           single: jest.fn(() => ({ data: null })),
         })),
       })),
-      insert: jest.fn(() => ({ error: null })),
+      insert: mockInsert,
     })),
   }),
 }));
@@ -29,6 +31,7 @@ describe('/api/subscribe', () => {
   let statusMock: jest.Mock;
 
   beforeEach(() => {
+    mockInsert.mockClear();
     jsonMock = jest.fn();
     statusMock = jest.fn(() => ({ json: jsonMock }));
 
@@ -58,11 +61,7 @@ describe('/api/subscribe', () => {
   });
 
   it('should validate email is required', async () => {
-    mockReq.body = {
-      preferences: {
-        weekly_newsletter: true,
-      },
-    };
+    mockReq.body = {};
 
     await handler(mockReq as NextApiRequest, mockRes as NextApiResponse);
 
@@ -73,9 +72,6 @@ describe('/api/subscribe', () => {
   it('should validate email format', async () => {
     mockReq.body = {
       email: 'not-an-email',
-      preferences: {
-        weekly_newsletter: true,
-      },
     };
 
     await handler(mockReq as NextApiRequest, mockRes as NextApiResponse);
@@ -87,11 +83,6 @@ describe('/api/subscribe', () => {
   it('should accept valid subscription', async () => {
     mockReq.body = {
       email: 'test@example.com',
-      preferences: {
-        weekly_newsletter: true,
-        article_alerts: false,
-        research_updates: false,
-      },
     };
 
     await handler(mockReq as NextApiRequest, mockRes as NextApiResponse);
@@ -99,6 +90,24 @@ describe('/api/subscribe', () => {
     expect(statusMock).toHaveBeenCalledWith(201);
     expect(jsonMock).toHaveBeenCalledWith({
       message: 'Successfully subscribed',
+    });
+  });
+
+  it('should subscribe to article alerts only, whatever the request asks for', async () => {
+    mockReq.body = {
+      email: 'test@example.com',
+      preferences: {
+        weekly_newsletter: true,
+        research_updates: true,
+      },
+    };
+
+    await handler(mockReq as NextApiRequest, mockRes as NextApiResponse);
+
+    expect(mockInsert).toHaveBeenCalledWith({
+      email: 'test@example.com',
+      is_active: true,
+      preferences: { article_alerts: true },
     });
   });
 });

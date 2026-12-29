@@ -48,3 +48,6 @@ next-env.d.ts
 
 # local data analysis (not part of the site)
 /data-analysis/
+
+# Claude Code instructions (local only)
+/CLAUDE.md

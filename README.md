@@ -24,3 +24,7 @@ Built with Next.js (Pages Router), TypeScript and Supabase, hosted on Vercel.
 
 - **Keep-alive:** Vercel Cron calls `/api/cron/keep-alive` once a day (see `vercel.json`) so a free Supabase project doesn't pause from inactivity. Set `CRON_SECRET` in Vercel.
 - **Backups:** `.github/workflows/db-backup.yml` dumps the database every Monday and stores it, encrypted, as a workflow artifact for 90 days. It needs the `SUPABASE_DB_URL` and `BACKUP_PASSPHRASE` repository secrets; restore steps are in the file. Uploaded images aren't included.
+
+## License
+
+The code is under the [MIT License](LICENSE). Articles and original charts on the blog are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see [/license](https://blog.ryanlongo.net/license).

@@ -281,7 +281,7 @@ export default function Home() {
                   Stay Informed
                 </h3>
                 <p style={{ color: 'var(--neutral-600)', marginBottom: '1.5rem', lineHeight: '1.6' }}>
-                  Get weekly reform updates and analysis delivered to your inbox.
+                  Get an email when a new article is published.
                 </p>
                 <Link
                   href="/subscribe"

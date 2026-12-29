@@ -1,136 +1,61 @@
 import Link from 'next/link';
+import { CONTENT_LICENSE } from '@/lib/site';
+import styles from '@/styles/Footer.module.css';
+
+const READ_LINKS = [
+  { href: '/articles', label: 'Posts' },
+  { href: '/subscribe', label: 'Article alerts' },
+  { href: '/search', label: 'Search' },
+  { href: '/about', label: 'About the author' },
+];
+
+const SITE_LINKS = [
+  { href: '/contact', label: 'Contact' },
+  { href: '/terms', label: 'Terms of Use' },
+  { href: '/privacy', label: 'Privacy' },
+  { href: '/license', label: 'Licensing' },
+];
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer style={{
-      marginTop: '4rem',
-      padding: '2rem 1rem',
-      backgroundColor: 'var(--neutral-900)',
-      color: 'var(--neutral-300)',
-      borderTop: '1px solid var(--neutral-800)'
-    }}>
-      <div className="container" style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: '2rem',
-          marginBottom: '2rem'
-        }}>
-          {/* About */}
+    <footer className={styles.footer}>
+      <div className={styles.inner}>
+        <div className={styles.columns}>
           <div>
-            <h3 style={{
-              fontSize: '1rem',
-              fontWeight: 'bold',
-              marginBottom: '1rem',
-              color: 'var(--white)',
-              fontFamily: "'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif"
-            }}>
-              Reform in Focus
-            </h3>
-            <p style={{ fontSize: '0.875rem', lineHeight: '1.6' }}>
-              Exploring K-12 education reform across Michigan
+            <p className={styles.brand}>Reform in Focus</p>
+            <p className={styles.tagline}>
+              Plain-language analysis of where Michigan&apos;s K-12 education reform is heading.
             </p>
           </div>
 
-          {/* Navigation */}
-          <div>
-            <h3 style={{
-              fontSize: '1rem',
-              fontWeight: 'bold',
-              marginBottom: '1rem',
-              color: 'var(--white)',
-              fontFamily: "'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif"
-            }}>
-              Navigation
-            </h3>
-            <ul style={{ listStyle: 'none', padding: 0, fontSize: '0.875rem' }}>
-              <li style={{ marginBottom: '0.5rem' }}>
-                <Link href="/topics" style={{ color: 'var(--neutral-300)', textDecoration: 'none' }}>
-                  Explore Topics
-                </Link>
-              </li>
-              <li style={{ marginBottom: '0.5rem' }}>
-                <Link href="/understanding-reform" style={{ color: 'var(--neutral-300)', textDecoration: 'none' }}>
-                  Understanding Reform
-                </Link>
-              </li>
-              <li style={{ marginBottom: '0.5rem' }}>
-                <Link href="/research" style={{ color: 'var(--neutral-300)', textDecoration: 'none' }}>
-                  Research
-                </Link>
-              </li>
-              <li style={{ marginBottom: '0.5rem' }}>
-                <Link href="/search" style={{ color: 'var(--neutral-300)', textDecoration: 'none' }}>
-                  Search
-                </Link>
-              </li>
+          <nav aria-label="Footer">
+            <ul className={styles.list}>
+              {READ_LINKS.map(link => (
+                <li key={link.href}>
+                  <Link href={link.href}>{link.label}</Link>
+                </li>
+              ))}
             </ul>
-          </div>
+          </nav>
 
-          {/* Connect */}
-          <div>
-            <h3 style={{
-              fontSize: '1rem',
-              fontWeight: 'bold',
-              marginBottom: '1rem',
-              color: 'var(--white)',
-              fontFamily: "'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif"
-            }}>
-              Connect
-            </h3>
-            <ul style={{ listStyle: 'none', padding: 0, fontSize: '0.875rem' }}>
-              <li style={{ marginBottom: '0.5rem' }}>
-                <Link href="/subscribe" style={{ color: 'var(--neutral-300)', textDecoration: 'none' }}>
-                  Subscribe
-                </Link>
+          <ul className={styles.list}>
+            {SITE_LINKS.map(link => (
+              <li key={link.href}>
+                <Link href={link.href}>{link.label}</Link>
               </li>
-              <li style={{ marginBottom: '0.5rem' }}>
-                <Link href="/contact" style={{ color: 'var(--neutral-300)', textDecoration: 'none' }}>
-                  Contact
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Legal */}
-          <div>
-            <h3 style={{
-              fontSize: '1rem',
-              fontWeight: 'bold',
-              marginBottom: '1rem',
-              color: 'var(--white)',
-              fontFamily: "'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif"
-            }}>
-              Legal
-            </h3>
-            <ul style={{ listStyle: 'none', padding: 0, fontSize: '0.875rem' }}>
-              <li style={{ marginBottom: '0.5rem' }}>
-                <Link href="/privacy" style={{ color: 'var(--neutral-300)', textDecoration: 'none' }}>
-                  Privacy Policy
-                </Link>
-              </li>
-              <li style={{ marginBottom: '0.5rem' }}>
-                <Link href="/terms" style={{ color: 'var(--neutral-300)', textDecoration: 'none' }}>
-                  Terms of Service
-                </Link>
-              </li>
-            </ul>
-          </div>
+            ))}
+          </ul>
         </div>
 
-        {/* Bottom */}
-        <div style={{
-          paddingTop: '1.5rem',
-          borderTop: '1px solid var(--neutral-800)',
-          textAlign: 'center',
-          fontSize: '0.875rem'
-        }}>
-          <p>
-            © {currentYear} Reform in Focus. All rights reserved.
-          </p>
-        </div>
+        <p className={styles.legal}>
+          © {currentYear} Ryan Longo. Articles are licensed{' '}
+          <a href={CONTENT_LICENSE.url} rel="license">
+            {CONTENT_LICENSE.name}
+          </a>
+          ; the site&apos;s code is <Link href="/license">MIT</Link>.
+        </p>
       </div>
     </footer>
   );

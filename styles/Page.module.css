@@ -1,0 +1,162 @@
+/* Shared layout for simple text pages: Terms, Privacy, Licensing, About. */
+
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 3rem 1rem 4rem;
+}
+
+.heading {
+  font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+  font-size: 2.25rem;
+  line-height: 1.2;
+  color: var(--neutral-900);
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--neutral-900);
+}
+
+.updated {
+  margin-top: 0.75rem;
+  font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--neutral-500);
+}
+
+.prose {
+  margin-top: 2rem;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: var(--neutral-800);
+}
+
+.prose h2 {
+  font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+  font-size: 1.375rem;
+  line-height: 1.3;
+  color: var(--neutral-900);
+  margin: 2.5rem 0 0.75rem;
+}
+
+.prose h3 {
+  font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+  font-size: 1.125rem;
+  color: var(--neutral-900);
+  margin: 1.5rem 0 0.5rem;
+}
+
+.prose p,
+.prose ul {
+  margin-bottom: 1rem;
+}
+
+.prose ul {
+  padding-left: 1.5rem;
+}
+
+.prose li {
+  margin-bottom: 0.4rem;
+}
+
+.prose a {
+  color: var(--primary-blue);
+}
+
+.prose a:hover,
+.prose a:focus-visible {
+  color: var(--primary-blue-dark);
+}
+
+.note {
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--neutral-900);
+  background-color: var(--neutral-50);
+  margin-bottom: 1rem;
+}
+
+.note p:last-child {
+  margin-bottom: 0;
+}
+
+/* About the author */
+
+.author {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 2.5rem;
+  align-items: start;
+  margin-top: 2rem;
+}
+
+.author .prose {
+  margin-top: 0;
+}
+
+.photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  display: block;
+  border: 1px solid var(--neutral-200);
+}
+
+.photoPlaceholder {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--neutral-100);
+  border: 1px solid var(--neutral-200);
+  font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+  font-size: 3.5rem;
+  color: var(--neutral-400);
+}
+
+.role {
+  font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--neutral-600);
+  margin-bottom: 1.25rem;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--neutral-200);
+  font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+  font-size: 0.9375rem;
+}
+
+.links a {
+  color: var(--neutral-900);
+  text-decoration: none;
+}
+
+.links a:hover,
+.links a:focus-visible {
+  color: var(--primary-blue);
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .heading {
+    font-size: 1.875rem;
+  }
+
+  .author {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .photo,
+  .photoPlaceholder {
+    max-width: 220px;
+  }
+}
