@@ -28,6 +28,8 @@ export type Database = {
           easyid: number | null
           pinned: boolean | null
           ai_disclosure: string | null
+          sources: Json
+          corrections: Json
         }
         Insert: {
           id?: number
@@ -46,6 +48,8 @@ export type Database = {
           easyid?: number | null
           pinned?: boolean | null
           ai_disclosure?: string | null
+          sources?: Json
+          corrections?: Json
         }
         Update: {
           id?: number
@@ -64,6 +68,8 @@ export type Database = {
           easyid?: number | null
           pinned?: boolean | null
           ai_disclosure?: string | null
+          sources?: Json
+          corrections?: Json
         }
       }
       tags: {

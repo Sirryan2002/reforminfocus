@@ -1,7 +1,6 @@
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import Link from '@tiptap/extension-link';
-import Image from '@tiptap/extension-image';
+import FigureImage from '@/lib/figureImage';
 import Placeholder from '@tiptap/extension-placeholder';
 import { useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -17,14 +16,17 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
-      StarterKit,
-      Link.configure({
-        openOnClick: false,
-        HTMLAttributes: {
-          class: 'editor-link',
+      // StarterKit already includes Link (Tiptap 3), so it's configured here
+      // instead of being registered a second time.
+      StarterKit.configure({
+        link: {
+          openOnClick: false,
+          HTMLAttributes: {
+            class: 'editor-link',
+          },
         },
       }),
-      Image.configure({
+      FigureImage.configure({
         HTMLAttributes: {
           class: 'editor-image',
         },
@@ -63,6 +65,26 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
   const removeLink = useCallback(() => {
     if (!editor) return;
     editor.chain().focus().unsetLink().run();
+  }, [editor]);
+
+  // Caption and alt text for the selected image (click an image to select it).
+  const editImageText = useCallback((field: 'caption' | 'alt') => {
+    if (!editor) return;
+    if (!editor.isActive('image')) {
+      window.alert('Click an image in the article first, then use this button.');
+      return;
+    }
+
+    const current = editor.getAttributes('image')[field] || '';
+    const text = window.prompt(
+      field === 'caption'
+        ? 'Caption shown under the image. For charts, give the source, e.g. "Source: CEPI enrollment data, 2019–2025." Leave empty to remove it.'
+        : 'Alt text: describe the image for readers who can\'t see it. For a chart, state what it shows, e.g. "Line chart: statewide enrollment fell 8% from 2019 to 2025."',
+      current
+    );
+    if (text === null) return;
+
+    editor.chain().focus().updateAttributes('image', { [field]: text.trim() || null }).run();
   }, [editor]);
 
   const addImageFromUrl = useCallback(() => {
@@ -302,6 +324,20 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
           title="Insert Image (from URL)"
         >
           🖼️ URL
+        </MenuButton>
+        <MenuButton
+          onClick={() => editImageText('caption')}
+          active={false}
+          title="Add or edit the selected image's caption (use it for a chart's source line)"
+        >
+          Caption
+        </MenuButton>
+        <MenuButton
+          onClick={() => editImageText('alt')}
+          active={false}
+          title="Add or edit the selected image's alt text"
+        >
+          Alt text
         </MenuButton>
 
         {/* Hidden file input */}

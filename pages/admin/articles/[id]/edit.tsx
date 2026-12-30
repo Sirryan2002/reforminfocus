@@ -6,6 +6,14 @@ import AdminLayout from '@/components/admin/AdminLayout';
 import TiptapEditor from '@/components/admin/TiptapEditor';
 import AuthorSelector from '@/components/admin/AuthorSelector';
 import AIDisclosureField from '@/components/admin/AIDisclosureField';
+import SourcesField from '@/components/admin/SourcesField';
+import CorrectionsField from '@/components/admin/CorrectionsField';
+import {
+  cleanCorrections,
+  cleanSources,
+  type ArticleCorrection,
+  type ArticleSource,
+} from '@/lib/articleSources';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
 
@@ -28,6 +36,8 @@ function EditArticlePage() {
     pinned: false,
     featured_image_url: null as string | null,
     ai_disclosure: '',
+    sources: [] as ArticleSource[],
+    corrections: [] as ArticleCorrection[],
   });
   const [selectedAuthorIds, setSelectedAuthorIds] = useState<number[]>([]);
   const [status, setStatus] = useState<'loading' | 'idle' | 'saving' | 'error'>('loading');
@@ -65,6 +75,8 @@ function EditArticlePage() {
           pinned: articleData.pinned || false,
           featured_image_url: articleData.featured_image_url,
           ai_disclosure: articleData.ai_disclosure || '',
+          sources: cleanSources(articleData.sources),
+          corrections: cleanCorrections(articleData.corrections),
         });
 
         // Fetch existing authors for this article
@@ -146,6 +158,8 @@ function EditArticlePage() {
         pinned: formData.pinned,
         featured_image_url: formData.featured_image_url,
         ai_disclosure: formData.ai_disclosure.trim() || null,
+        sources: cleanSources(formData.sources),
+        corrections: cleanCorrections(formData.corrections),
       };
 
       const { error } = await supabase
@@ -504,11 +518,27 @@ function EditArticlePage() {
             />
           </div>
 
+          {/* Sources */}
+          <div style={{ marginBottom: '1.5rem' }}>
+            <SourcesField
+              value={formData.sources}
+              onChange={(sources) => setFormData(prev => ({ ...prev, sources }))}
+            />
+          </div>
+
           {/* AI Disclosure */}
           <div style={{ marginBottom: '1.5rem' }}>
             <AIDisclosureField
               value={formData.ai_disclosure}
               onChange={(text) => setFormData(prev => ({ ...prev, ai_disclosure: text }))}
+            />
+          </div>
+
+          {/* Corrections */}
+          <div style={{ marginBottom: '1.5rem' }}>
+            <CorrectionsField
+              value={formData.corrections}
+              onChange={(corrections) => setFormData(prev => ({ ...prev, corrections }))}
             />
           </div>
 

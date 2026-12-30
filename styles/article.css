@@ -78,6 +78,76 @@
 }
 
 /* AI disclosure - collapsed note at the end of an article */
+/* Corrections: dated notes right after the article text */
+.article-corrections {
+    margin: 2rem 0 0;
+    padding: 1rem 1.25rem;
+    border-left: 3px solid var(--neutral-900);
+    background-color: var(--neutral-50);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--neutral-800);
+}
+
+.article-corrections__item {
+    margin: 0 0 0.5rem;
+}
+
+.article-corrections__item:last-child {
+    margin-bottom: 0;
+}
+
+.article-corrections__item strong {
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-weight: normal;
+    color: var(--neutral-900);
+}
+
+/* Sources: numbered list of the key documents behind an article */
+.article-sources {
+    margin: 2.5rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--neutral-900);
+}
+
+.article-sources__heading {
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 0.875rem;
+    font-weight: normal;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--neutral-900);
+    margin: 0 0 0.75rem;
+}
+
+.article-sources__list {
+    margin: 0;
+    padding-left: 1.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--neutral-700);
+}
+
+.article-sources__list li {
+    margin-bottom: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.article-sources__list a {
+    color: var(--neutral-900);
+}
+
+.article-sources__list a:hover,
+.article-sources__list a:focus-visible {
+    color: var(--primary-blue);
+}
+
+.article-sources__list .article-sources__archive {
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 0.8125rem;
+    color: var(--neutral-500);
+}
+
 .ai-disclosure {
     margin: 2.5rem 0 1rem;
     border-top: 1px solid var(--neutral-300);

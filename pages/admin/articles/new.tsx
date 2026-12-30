@@ -7,6 +7,8 @@ import TiptapEditor from '@/components/admin/TiptapEditor';
 import ImageUploader from '@/components/admin/ImageUploader';
 import AuthorSelector from '@/components/admin/AuthorSelector';
 import AIDisclosureField from '@/components/admin/AIDisclosureField';
+import SourcesField from '@/components/admin/SourcesField';
+import { cleanSources, type ArticleSource } from '@/lib/articleSources';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
 
@@ -27,6 +29,7 @@ function NewArticlePage() {
     published: false,
     pinned: false,
     ai_disclosure: '',
+    sources: [] as ArticleSource[],
   });
   const [status, setStatus] = useState<'idle' | 'saving' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
@@ -92,6 +95,7 @@ function NewArticlePage() {
         published_at: shouldPublish ? new Date().toISOString() : null,
         pinned: formData.pinned,
         ai_disclosure: formData.ai_disclosure.trim() || null,
+        sources: cleanSources(formData.sources),
       };
 
       const { data: newArticleData, error } = await supabase
@@ -492,6 +496,14 @@ function NewArticlePage() {
             <TiptapEditor
               content={formData.content}
               onChange={(html) => setFormData({ ...formData, content: html })}
+            />
+          </div>
+
+          {/* Sources */}
+          <div style={{ marginBottom: '1.5rem' }}>
+            <SourcesField
+              value={formData.sources}
+              onChange={(sources) => setFormData(prev => ({ ...prev, sources }))}
             />
           </div>
 

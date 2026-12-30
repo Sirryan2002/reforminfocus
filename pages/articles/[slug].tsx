@@ -7,6 +7,9 @@ import AuthorByline, { AuthorBylineLegacy } from "@/components/AuthorByline";
 import ShareButtons from "@/components/ShareButtons";
 import ArticleTags from "@/components/TagBadge";
 import AIDisclosure from "@/components/AIDisclosure";
+import ArticleSources from "@/components/ArticleSources";
+import ArticleCorrections from "@/components/ArticleCorrections";
+import { cleanSources, isSafeUrl } from "@/lib/articleSources";
 import RelatedArticles from "@/components/RelatedArticles";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Head from "next/head";
@@ -73,6 +76,15 @@ export default function ArticlePage({ article, error }: ArticlePageProps) {
         : article.author_name || "Reform in Focus";
 
     // Generate JSON-LD structured data for article
+    const citations = cleanSources(article.sources)
+        .filter(source => isSafeUrl(source.url))
+        .map(source => ({
+            "@type": "CreativeWork",
+            name: source.title || source.url,
+            url: source.url,
+            ...(source.publisher ? { publisher: { "@type": "Organization", name: source.publisher } } : {})
+        }));
+
     const jsonLd = {
         "@context": "https://schema.org",
         "@type": "Article",
@@ -104,7 +116,8 @@ export default function ArticlePage({ article, error }: ArticlePageProps) {
         },
         image: article.featured_image_url || "https://blog.ryanlongo.net/og-default.png",
         articleSection: "Education",
-        keywords: "Michigan education reform, K-12 policy, education analysis"
+        keywords: "Michigan education reform, K-12 policy, education analysis",
+        ...(citations.length > 0 ? { citation: citations } : {})
     };
 
     return (
@@ -175,6 +188,9 @@ export default function ArticlePage({ article, error }: ArticlePageProps) {
                     </div>
                 )}
                 <ArticleBody articleContent={article.content} />
+
+                <ArticleCorrections corrections={article.corrections} />
+                <ArticleSources sources={article.sources} />
 
                 {article.tags && article.tags.length > 0 && (
                     <ArticleTags tags={article.tags} />

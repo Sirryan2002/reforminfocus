@@ -38,6 +38,8 @@ create table if not exists public.articles (
   published_at       timestamptz,
   pinned             boolean not null default false,
   ai_disclosure      text,
+  sources            jsonb not null default '[]'::jsonb,
+  corrections        jsonb not null default '[]'::jsonb,
   created_at         timestamptz not null default now(),
   updated_at         timestamptz not null default now()
 );
@@ -45,6 +47,10 @@ create table if not exists public.articles (
 -- Added after launch; adds the column to databases created before it existed.
 -- ai_disclosure: how AI was used in the article, shown collapsed at its end.
 alter table public.articles add column if not exists ai_disclosure text;
+-- sources: [{title, publisher, date, url, archive_url}], listed at the article's end.
+-- corrections: [{date, text}], dated notes shown after the article text.
+alter table public.articles add column if not exists sources jsonb not null default '[]'::jsonb;
+alter table public.articles add column if not exists corrections jsonb not null default '[]'::jsonb;
 
 -- easyid is the short number used in /article/[id] links.
 create sequence if not exists public.articles_easyid_seq owned by public.articles.easyid;
