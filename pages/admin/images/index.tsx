@@ -7,10 +7,11 @@ import { supabase } from '@/lib/supabase';
 
 type StorageFile = {
   name: string;
-  id: string;
-  updated_at: string;
-  created_at: string;
-  last_accessed_at: string;
+  // null for folders, per supabase-js
+  id: string | null;
+  updated_at: string | null;
+  created_at: string | null;
+  last_accessed_at: string | null;
   metadata: { size?: number; mimetype?: string } | null;
 };
 
@@ -301,7 +302,7 @@ function ImageManagerPage() {
                 const publicUrl = getPublicUrl(image.name);
                 return (
                   <div
-                    key={image.id}
+                    key={image.id ?? image.name}
                     style={{
                       border: '1px solid var(--neutral-300)',
                       borderRadius: '8px',
@@ -329,7 +330,7 @@ function ImageManagerPage() {
                       </p>
                       <div style={{ fontSize: '0.75rem', color: 'var(--neutral-600)', marginBottom: '0.5rem' }}>
                         <div>{formatFileSize(image.metadata?.size || 0)}</div>
-                        <div>{formatDate(image.created_at)}</div>
+                        <div>{image.created_at ? formatDate(image.created_at) : ''}</div>
                       </div>
                       <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem' }}>
                         <button

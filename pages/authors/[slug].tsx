@@ -5,6 +5,7 @@ import SEOHead from "@/components/SEOHead";
 import Head from "next/head";
 import type { Author, Article as ArticleType } from '@/types';
 import { supabase } from "@/lib/supabase";
+import { serializeJsonLd } from "@/lib/jsonLd";
 
 interface AuthorSocialLinks {
     twitter?: string;
@@ -102,7 +103,7 @@ export default function AuthorPage({ author, error }: AuthorPageProps) {
             <Head>
                 <script
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                    dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
                 />
             </Head>
 

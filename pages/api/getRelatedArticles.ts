@@ -22,9 +22,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(405).json({ error: 'Method not allowed' });
     }
 
-    const { articleId, limit = 4 } = req.body;
+    const { articleId: rawId, limit: rawLimit = 4 } = req.body ?? {};
+    const articleId = Number(rawId);
+    // Capped so a caller can't ask for every article at once.
+    const limit = Math.min(Math.max(Math.trunc(Number(rawLimit)) || 4, 1), 12);
 
-    if (!articleId) {
+    if (!Number.isInteger(articleId) || articleId <= 0) {
         return res.status(400).json({ error: 'articleId is required' });
     }
 

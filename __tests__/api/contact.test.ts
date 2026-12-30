@@ -93,6 +93,34 @@ describe('/api/contact', () => {
     expect(jsonMock).toHaveBeenCalledWith({ error: 'Message must be at least 10 characters' });
   });
 
+  it('should reject overly long messages', async () => {
+    mockReq.body = {
+      name: 'John Doe',
+      email: 'john@example.com',
+      subject: 'Test',
+      message: 'x'.repeat(5001),
+    };
+
+    await handler(mockReq as NextApiRequest, mockRes as NextApiResponse);
+
+    expect(statusMock).toHaveBeenCalledWith(400);
+    expect(jsonMock).toHaveBeenCalledWith({ error: 'One of the fields is too long' });
+  });
+
+  it('should reject fields that are not text', async () => {
+    mockReq.body = {
+      name: { $ne: '' },
+      email: 'john@example.com',
+      subject: 'Test',
+      message: 'A perfectly long enough message',
+    };
+
+    await handler(mockReq as NextApiRequest, mockRes as NextApiResponse);
+
+    expect(statusMock).toHaveBeenCalledWith(400);
+    expect(jsonMock).toHaveBeenCalledWith({ error: 'All fields are required' });
+  });
+
   it('should accept valid contact form submission', async () => {
     mockReq.body = {
       name: 'John Doe',

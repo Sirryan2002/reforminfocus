@@ -279,11 +279,18 @@ create policy "Admins manage contact submissions" on public.contact_submissions
 -- only admins can list, upload, replace or delete them.
 -- ---------------------------------------------------------------------------
 
-insert into storage.buckets (id, name, public)
+-- Uploads are limited to 5 MB JPEG, PNG, WebP or GIF images, checked by
+-- Supabase itself and not just the browser. SVG is left out because it can
+-- carry scripts.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values
-  ('article-images', 'article-images', true),
-  ('og-images', 'og-images', true)
-on conflict (id) do nothing;
+  ('article-images', 'article-images', true, 5242880,
+   array['image/jpeg', 'image/png', 'image/webp', 'image/gif']),
+  ('og-images', 'og-images', true, 5242880,
+   array['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+on conflict (id) do update
+  set file_size_limit    = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Admins manage blog images" on storage.objects;
 create policy "Admins manage blog images" on storage.objects

@@ -1,6 +1,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { supabase } from '@/lib/supabase';
 import { searchRateLimiter } from '@/lib/rateLimit';
+import { buildSearchFilter, MAX_SEARCH_LENGTH } from '@/lib/searchFilter';
 import type { ApiResponse, Article } from '@/types';
 
 export default async function handler(
@@ -30,16 +31,18 @@ export default async function handler(
     return res.status(400).json({ error: 'Search query must be at least 2 characters' });
   }
 
-  try {
-    // Search across title, excerpt, and content
-    // Using ilike for case-insensitive pattern matching
-    const searchPattern = `%${searchTerm}%`;
+  if (searchTerm.length > MAX_SEARCH_LENGTH) {
+    return res.status(400).json({ error: `Search query must be at most ${MAX_SEARCH_LENGTH} characters` });
+  }
 
+  try {
+    // Case-insensitive match on title, excerpt and content. The term is
+    // escaped so it can't inject extra filter conditions.
     const { data: articles, error } = await supabase
       .from('articles')
       .select('*')
       .eq('published', true)
-      .or(`title.ilike.${searchPattern},excerpt.ilike.${searchPattern},content.ilike.${searchPattern}`)
+      .or(buildSearchFilter(searchTerm))
       .order('published_at', { ascending: false });
 
     if (error) throw error;
@@ -52,7 +55,6 @@ export default async function handler(
     console.error('Error searching articles:', error);
     res.status(500).json({
       error: 'Failed to search articles',
-      message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 }

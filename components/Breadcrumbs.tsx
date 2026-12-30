@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Head from 'next/head';
+import { serializeJsonLd } from '@/lib/jsonLd';
 
 interface BreadcrumbItem {
     label: string;
@@ -28,7 +29,7 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
             <Head>
                 <script
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                    dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
                 />
             </Head>
             <nav className="breadcrumbs" aria-label="Breadcrumb">

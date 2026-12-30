@@ -10,6 +10,35 @@ interface TiptapEditorProps {
   onChange: (html: string) => void;
 }
 
+// Toolbar button. Defined outside the editor so React doesn't recreate it each render.
+const MenuButton = ({ onClick, active, disabled, title, children }: {
+  onClick: () => void;
+  active?: boolean;
+  disabled?: boolean;
+  title: string;
+  children: React.ReactNode;
+}) => (
+  <button
+    onClick={onClick}
+    disabled={disabled}
+    title={title}
+    type="button"
+    style={{
+      padding: '0.5rem 0.75rem',
+      backgroundColor: active ? 'var(--primary-blue)' : 'var(--white)',
+      color: active ? 'var(--white)' : 'var(--neutral-700)',
+      border: '1px solid var(--neutral-300)',
+      cursor: disabled ? 'not-allowed' : 'pointer',
+      fontWeight: active ? '600' : 'normal',
+      opacity: disabled ? 0.5 : 1,
+      fontSize: '0.875rem',
+      transition: 'all 0.2s',
+    }}
+  >
+    {children}
+  </button>
+);
+
 export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -163,34 +192,6 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
   if (!editor) {
     return null;
   }
-
-  const MenuButton = ({ onClick, active, disabled, title, children }: {
-    onClick: () => void;
-    active?: boolean;
-    disabled?: boolean;
-    title: string;
-    children: React.ReactNode;
-  }) => (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      title={title}
-      type="button"
-      style={{
-        padding: '0.5rem 0.75rem',
-        backgroundColor: active ? 'var(--primary-blue)' : 'var(--white)',
-        color: active ? 'var(--white)' : 'var(--neutral-700)',
-        border: '1px solid var(--neutral-300)',
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        fontWeight: active ? '600' : 'normal',
-        opacity: disabled ? 0.5 : 1,
-        fontSize: '0.875rem',
-        transition: 'all 0.2s',
-      }}
-    >
-      {children}
-    </button>
-  );
 
   return (
     <div style={{ border: '1px solid var(--neutral-300)', borderRadius: '6px', overflow: 'hidden' }}>

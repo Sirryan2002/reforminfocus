@@ -15,11 +15,11 @@ export default async function handler(req, res) {
 
     
     if (typeof amount !== 'number' || amount <= 0) {
-        return res.status(400).json({ error: `Invalid amount parameter: ${amount}` });
+        return res.status(400).json({ error: 'Invalid amount parameter' });
     }
 
     if (typeof offset !== 'number' || offset < 0) {
-        return res.status(400).json({ error: `Invalid offset parameter: ${offset}` });
+        return res.status(400).json({ error: 'Invalid offset parameter' });
     }
 
 
@@ -40,7 +40,7 @@ export default async function handler(req, res) {
 
     } catch (err) {
       console.error('Error retrieving articles:', err);
-      res.status(500).json({ error: 'Failed to retrieve articles', details: err.message });
+      res.status(500).json({ error: 'Failed to retrieve articles' });
     }
 
 }

@@ -31,7 +31,7 @@ export default function ContactPage() {
       }
 
       setStatus('success');
-      setResponseMessage('Thank you for your message! We&rsquo;ll get back to you soon.');
+      setResponseMessage('Thank you for your message! We’ll get back to you soon.');
       setFormData({ name: '', email: '', subject: '', message: '' });
     } catch (err) {
       setStatus('error');
@@ -220,8 +220,10 @@ export default function ContactPage() {
                     status === 'success' ? 'var(--accent-green)' : 'var(--accent-red)',
                   color: 'var(--white)',
                 }}
-                dangerouslySetInnerHTML={{ __html: responseMessage }}
-              />
+                role="status"
+              >
+                {responseMessage}
+              </div>
             )}
           </form>
         </div>

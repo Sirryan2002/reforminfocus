@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Navbar from '@/components/navbar';
 import SEOHead from '@/components/SEOHead';
 import type { Article, Tag } from '@/types';
+import { serializeJsonLd } from '@/lib/jsonLd';
 
 type ArticleWithTags = Article & {
   tags?: Tag[];
@@ -91,11 +92,11 @@ export default function Home() {
       <Head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationSchema) }}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteSchema) }}
         />
       </Head>
 

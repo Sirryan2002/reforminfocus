@@ -6,6 +6,7 @@ import type { GetStaticProps } from 'next';
 import Navbar from '@/components/navbar';
 import SEOHead from '@/components/SEOHead';
 import styles from '@/styles/Page.module.css';
+import { serializeJsonLd } from '@/lib/jsonLd';
 
 // Put the professional photo here (portrait, about 4:5). Until it exists the
 // page shows an initial instead.
@@ -44,7 +45,7 @@ export default function About({ hasPhoto }: AboutProps) {
       <Head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         />
       </Head>
       <Navbar />

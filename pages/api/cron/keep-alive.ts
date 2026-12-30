@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'crypto';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { supabase } from '@/lib/supabase';
 
@@ -7,7 +8,7 @@ import { supabase } from '@/lib/supabase';
  */
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+  if (!secret || !matches(req.headers.authorization, `Bearer ${secret}`)) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
@@ -18,4 +19,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   res.status(200).json({ message: 'ok' });
+}
+
+/** Constant-time comparison, so response timing doesn't reveal the secret. */
+function matches(given: string | undefined, expected: string): boolean {
+  if (!given) return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
 }

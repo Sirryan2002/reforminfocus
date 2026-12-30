@@ -117,7 +117,6 @@ export default async function handler(
     console.error('Error retrieving cluster:', error);
     res.status(500).json({
       error: 'Failed to retrieve cluster',
-      message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 }

@@ -15,6 +15,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import Head from "next/head";
 import type { Article as ArticleType, AuthorSummary, Tag } from '@/types';
 import { supabase } from "@/lib/supabase";
+import { serializeJsonLd } from "@/lib/jsonLd";
 
 interface ArticleWithAuthors extends ArticleType {
     authors?: AuthorSummary[];
@@ -140,7 +141,7 @@ export default function ArticlePage({ article, error }: ArticlePageProps) {
             <Head>
                 <script
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                    dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
                 />
             </Head>
 

@@ -102,7 +102,6 @@ export default async function handler(
     console.error('Error retrieving tag:', error);
     res.status(500).json({
       error: 'Failed to retrieve tag',
-      message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 }

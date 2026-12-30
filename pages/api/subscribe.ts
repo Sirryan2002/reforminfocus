@@ -22,9 +22,10 @@ export default async function handler(
     return; // Rate limiter already sent response
   }
 
-  const { email } = req.body as { email?: string };
+  const { email: rawEmail } = (req.body ?? {}) as { email?: unknown };
+  const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
 
-  if (!email || !validator.isEmail(email)) {
+  if (!email || email.length > 254 || !validator.isEmail(email)) {
     return res.status(400).json({ error: 'Valid email address is required' });
   }
 
@@ -74,7 +75,6 @@ export default async function handler(
     console.error('Error subscribing:', error);
     res.status(500).json({
       error: 'Failed to subscribe',
-      message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 }

@@ -19,12 +19,7 @@ export default function rateLimit(options: RateLimitOptions) {
   return {
     check: (req: NextApiRequest, res: NextApiResponse, limit: number): Promise<void> =>
       new Promise((resolve, reject) => {
-        // Get IP address from request
-        const token =
-          (req.headers['x-forwarded-for'] as string) ||
-          (req.headers['x-real-ip'] as string) ||
-          req.socket.remoteAddress ||
-          'unknown';
+        const token = clientIp(req);
 
         const tokenCount = tokenCache.get(token) || [0];
         const currentUsage = tokenCount[0];
@@ -49,6 +44,20 @@ export default function rateLimit(options: RateLimitOptions) {
         resolve();
       }),
   };
+}
+
+/**
+ * The visitor's IP. Vercel sets x-real-ip itself. Otherwise use only the first
+ * x-forwarded-for entry: keying on the whole header let a client dodge the
+ * limit by sending a different made-up value with each request.
+ */
+export function clientIp(req: NextApiRequest): string {
+  const realIp = req.headers['x-real-ip'];
+  if (typeof realIp === 'string' && realIp) return realIp.trim();
+
+  const forwarded = req.headers['x-forwarded-for'];
+  const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(',')[0]?.trim();
+  return first || req.socket?.remoteAddress || 'unknown';
 }
 
 // Pre-configured rate limiters for different use cases
