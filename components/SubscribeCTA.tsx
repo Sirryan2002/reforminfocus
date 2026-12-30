@@ -44,7 +44,7 @@ export default function SubscribeCTA({ variant = 'article' }: { variant?: 'artic
       aria-labelledby={`${inputId}-heading`}>
       <h2 id={`${inputId}-heading`} className="subscribe-cta__heading">Get article alerts</h2>
       <p className="subscribe-cta__text">
-        Get an email when a new article is published. No newsletter, no other mail.
+        Get an email when a new article is published.
       </p>
 
       {status === 'success' ? (

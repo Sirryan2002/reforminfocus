@@ -50,14 +50,17 @@ export default async function handler(
           tags = tagsData || [];
         }
 
-        // Count articles in this cluster
+        // Count articles in this cluster. An article can have several of the
+        // cluster's tags, so count distinct articles, not article_tags rows.
         let articleCount = 0;
         if (tagIds.length > 0) {
-          const { count } = await supabase
+          const { data: articleTags } = await supabase
             .from('article_tags')
-            .select('article_id', { count: 'exact', head: true })
+            .select('article_id')
             .in('tag_id', tagIds);
-          articleCount = count || 0;
+          articleCount = new Set(
+            (articleTags as Array<{ article_id: number }> | null)?.map(at => at.article_id)
+          ).size;
         }
 
         return {
