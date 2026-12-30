@@ -90,11 +90,15 @@ export default function SEOHead({
       <meta name="language" content="English" />
       <meta name="author" content="Reform in Focus" />
 
-      {/* Favicon */}
-      <link rel="icon" href="/favicon.ico" />
-      <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+      {/* Favicon: the "r." mark. favicon.ico for older browsers, the SVG for sharp
+          rendering at any size, PNGs for browsers that prefer them, plus the
+          Apple touch icon and web manifest for phone home screens. */}
+      <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+      <link rel="icon" type="image/svg+xml" href="/icon.svg" />
       <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
       <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+      <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+      <link rel="manifest" href="/site.webmanifest" />
     </Head>
   );
 }
