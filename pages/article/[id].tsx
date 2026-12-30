@@ -17,6 +17,7 @@ import Head from "next/head";
 import type { Article as ArticleType, AuthorSummary, Tag } from '@/types';
 import { supabase } from "@/lib/supabase";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { enableServerHtmlRendering } from "@/lib/interweaveServer";
 
 interface ArticleWithAuthors extends ArticleType {
     authors?: AuthorSummary[];
@@ -209,6 +210,8 @@ export default function Page({ article, error }: ArticlePageProps) {
 }
 
 export const getServerSideProps: GetServerSideProps<ArticlePageProps> = async (context) => {
+    enableServerHtmlRendering();
+
     const { id } = context.params || {};
 
     if (!id || isNaN(Number(id))) {

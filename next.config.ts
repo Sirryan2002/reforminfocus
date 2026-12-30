@@ -45,6 +45,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // robots.txt points crawlers at /sitemap.xml; it's generated from the database.
+  async rewrites() {
+    return [{ source: "/sitemap.xml", destination: "/api/sitemap.xml" }];
+  },
 };
 
 export default nextConfig;

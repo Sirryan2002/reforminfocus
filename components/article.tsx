@@ -58,16 +58,56 @@ export const ArticleHeader = ({ title, subtitle }: { title: string, subtitle: st
   );
 }
 
-/**
- * Builds an Interweave transform that adds anchor IDs and links to headings,
- * and turns noted phrases into <ArticleNote>.
- * Each article render gets its own counter so duplicate headings become
- * "intro", "intro-2", ... (like Wikipedia) without sharing state between requests.
- */
-function makeHeadingTransform() {
-  const headingIdCounts: Record<string, number> = {};
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
-  return function transformHeadings(node: HTMLElement, children: InterweaveNode[]): React.ReactNode {
+function decodeEntities(text: string): string {
+    return text.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (match, code: string) => {
+        if (code[0] === '#') {
+            const n = code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+            return Number.isFinite(n) ? String.fromCodePoint(n) : match;
+        }
+        return ENTITIES[code.toLowerCase()] ?? match;
+    });
+}
+
+/**
+ * Gives each heading in the article HTML a data-heading-id, numbering repeats
+ * like Wikipedia ("intro", "intro-2"). Done on the HTML string, before
+ * rendering, so the IDs are the same on the server and in the browser however
+ * many times React renders (a counter inside the render was counted twice).
+ */
+export function addHeadingIds(html: string): string {
+    const counts: Record<string, number> = {};
+    return html.replace(/<h([1-6])(\s[^>]*)?>([\s\S]*?)<\/h\1>/gi, (_match, level: string, attrs: string | undefined, inner: string) => {
+        const text = decodeEntities(inner.replace(/<[^>]*>/g, ''));
+        let id = generateHeadingId(text) || 'section';
+        if (counts[id]) {
+            counts[id]++;
+            id = `${id}-${counts[id]}`;
+        } else {
+            counts[id] = 1;
+        }
+        return `<h${level}${attrs ?? ''} data-heading-id="${id}">${inner}</h${level}>`;
+    });
+}
+
+/**
+ * Text of an element, gathered from its text nodes. On the server, Interweave
+ * parses with interweave-ssr, whose elements leave textContent empty, so
+ * reading node.textContent there would give blank heading IDs that don't
+ * match the browser's.
+ */
+function nodeText(node: Node): string {
+    if (node.nodeName === '#text') return node.textContent || '';
+    return Array.from(node.childNodes || []).map(nodeText).join('');
+}
+
+/**
+ * Interweave transform: adds anchor links to headings (their IDs come from
+ * addHeadingIds) and turns noted phrases into <ArticleNote>. It keeps no state,
+ * so rendering twice gives the same result.
+ */
+function transformNode(node: HTMLElement, children: InterweaveNode[]): React.ReactNode {
     const tagName = node.tagName.toLowerCase();
 
     // Phrases with a note become a * the reader can tap (see lib/noteMark.ts).
@@ -85,17 +125,8 @@ function makeHeadingTransform() {
         return undefined; // Let Interweave handle it normally
     }
 
-    // Get the text content for generating the ID
-    const textContent = node.textContent || '';
-    let headingId = generateHeadingId(textContent);
-
-    // Handle duplicate IDs (append number like Wikipedia)
-    if (headingIdCounts[headingId]) {
-        headingIdCounts[headingId]++;
-        headingId = `${headingId}-${headingIdCounts[headingId]}`;
-    } else {
-        headingIdCounts[headingId] = 1;
-    }
+    const textContent = nodeText(node);
+    const headingId = node.getAttribute('data-heading-id') || generateHeadingId(textContent) || 'section';
 
     // Create the heading element with ID and anchor link
     const HeadingTag = tagName as keyof JSX.IntrinsicElements;
@@ -116,15 +147,14 @@ function makeHeadingTransform() {
             </a>
         </HeadingTag>
     );
-  };
 }
 
 export const ArticleBody = ({ articleContent }: { articleContent: string }) => {
     return (
         <article className='ArticleBody'>
             <Interweave
-                content={articleContent}
-                transform={makeHeadingTransform()}
+                content={addHeadingIds(articleContent)}
+                transform={transformNode}
             />
         </article>
     );
