@@ -172,7 +172,8 @@
 }
 
 @media (max-width: 768px) {
-    nav {
+    /* Only the top menu: a bare `nav` here also padded the footer's links. */
+    #site-nav {
         padding: 1rem;
     }
 

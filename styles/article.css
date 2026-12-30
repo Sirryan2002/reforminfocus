@@ -1174,6 +1174,51 @@
     text-decoration: underline;
 }
 
+/* Homepage sidebar version: the blue box, with the field and button stacked
+   to fit the narrow column. */
+.subscribe-cta--sidebar {
+    margin: 0;
+    padding: 1.75rem;
+    background-color: var(--primary-blue);
+    border-top: none;
+    border-radius: 8px;
+}
+
+.subscribe-cta--sidebar .subscribe-cta__heading,
+.subscribe-cta--sidebar .subscribe-cta__text,
+.subscribe-cta--sidebar .subscribe-cta__message--success {
+    color: var(--white);
+}
+
+.subscribe-cta--sidebar .subscribe-cta__form {
+    flex-direction: column;
+}
+
+.subscribe-cta--sidebar .subscribe-cta__input {
+    border-color: transparent;
+}
+
+.subscribe-cta--sidebar .subscribe-cta__input:focus {
+    outline-color: var(--white);
+}
+
+.subscribe-cta--sidebar .subscribe-cta__button {
+    background-color: var(--neutral-900);
+}
+
+.subscribe-cta--sidebar .subscribe-cta__button:hover:not(:disabled) {
+    background-color: #000;
+}
+
+.subscribe-cta--sidebar .subscribe-cta__message--error {
+    color: var(--white);
+    font-weight: 600;
+}
+
+.subscribe-cta--sidebar .subscribe-cta__fine-print {
+    color: rgba(255, 255, 255, 0.85);
+}
+
 @media (max-width: 480px) {
     .subscribe-cta__form {
         flex-direction: column;

@@ -2,10 +2,11 @@ import { useId, useState } from 'react';
 import Link from 'next/link';
 
 /**
- * Article-alert sign-up shown at the end of each article. Posts to the same
- * /api/subscribe route as the /subscribe page.
+ * Article-alert sign-up: at the end of each article, and (variant "sidebar")
+ * in the homepage sidebar. Posts to the same /api/subscribe route as the
+ * /subscribe page.
  */
-export default function SubscribeCTA() {
+export default function SubscribeCTA({ variant = 'article' }: { variant?: 'article' | 'sidebar' }) {
   const inputId = useId();
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
@@ -38,7 +39,9 @@ export default function SubscribeCTA() {
   };
 
   return (
-    <aside className="subscribe-cta" aria-labelledby={`${inputId}-heading`}>
+    <aside
+      className={variant === 'sidebar' ? 'subscribe-cta subscribe-cta--sidebar' : 'subscribe-cta'}
+      aria-labelledby={`${inputId}-heading`}>
       <h2 id={`${inputId}-heading`} className="subscribe-cta__heading">Get article alerts</h2>
       <p className="subscribe-cta__text">
         Get an email when a new article is published. No newsletter, no other mail.

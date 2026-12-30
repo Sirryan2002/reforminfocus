@@ -1,0 +1,326 @@
+/* Homepage: slim banner, lead article at full width, then recent articles
+   beside a sidebar (one column on phones). */
+
+.visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ---------- Banner ---------- */
+.banner {
+    background-color: var(--neutral-900);
+    color: var(--neutral-300);
+    padding: 0.875rem 1rem;
+    text-align: center;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.banner p {
+    margin: 0 auto;
+    max-width: 1200px;
+}
+
+/* ---------- Page ---------- */
+.main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2.5rem 1rem 3rem;
+}
+
+.empty {
+    color: var(--neutral-600);
+    text-align: center;
+    padding: 3rem 0;
+}
+
+.sectionHeading {
+    margin: 0 0 1.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--neutral-900);
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 0.875rem;
+    font-weight: normal;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--neutral-900);
+}
+
+/* ---------- Shared bits ---------- */
+.badge {
+    display: inline-block;
+    margin-bottom: 0.625rem;
+    padding: 0.2rem 0.6rem;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--white);
+    background-color: var(--primary-blue);
+    border-radius: 3px;
+}
+
+.badgeQuiet {
+    composes: badge;
+    color: var(--neutral-700);
+    background-color: var(--neutral-100);
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+    color: var(--neutral-500);
+}
+
+.meta > * + *::before {
+    content: '·';
+    margin-right: 0.5rem;
+}
+
+.metaAuthor {
+    color: var(--neutral-800);
+    font-weight: 600;
+}
+
+.cardLink {
+    color: inherit;
+    text-decoration: none;
+}
+
+.cardLink:hover .leadTitle,
+.cardLink:hover .cardTitle,
+.cardLink:focus-visible .leadTitle,
+.cardLink:focus-visible .cardTitle {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+
+/* ---------- Lead article ---------- */
+.lead {
+    margin-bottom: 3rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--neutral-200);
+}
+
+.leadGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: center;
+}
+
+.leadGridNoImage {
+    max-width: 800px;
+}
+
+.leadImage {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    display: block;
+    border-radius: 4px;
+}
+
+.leadTitle {
+    margin: 0 0 0.875rem;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 2.25rem;
+    font-weight: normal;
+    line-height: 1.15;
+    color: var(--neutral-900);
+}
+
+.leadExcerpt {
+    margin: 0 0 1rem;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    color: var(--neutral-700);
+}
+
+/* ---------- Recent articles + sidebar ---------- */
+.columns {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: start;
+}
+
+.columnsSidebarOnly {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+}
+
+.card {
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--neutral-200);
+}
+
+.card:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.cardInner {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.cardImage {
+    flex: 0 0 200px;
+    width: 200px;
+    height: 133px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.cardBody {
+    flex: 1;
+    min-width: 0;
+}
+
+.cardTitle {
+    margin: 0 0 0.5rem;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 1.5rem;
+    font-weight: normal;
+    line-height: 1.2;
+    color: var(--neutral-900);
+}
+
+.cardExcerpt {
+    margin: 0.625rem 0 0;
+    line-height: 1.6;
+    color: var(--neutral-700);
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+/* No recent articles yet: Subscribe and About sit side by side instead. */
+.sidebarWide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: stretch;
+}
+
+/* ---------- About the author ---------- */
+.about {
+    padding: 1.5rem;
+    border: 1px solid var(--neutral-200);
+    border-radius: 8px;
+}
+
+.aboutHeading {
+    margin: 0 0 1rem;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 0.875rem;
+    font-weight: normal;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--neutral-600);
+}
+
+.aboutPerson {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 0.875rem;
+}
+
+.aboutPhoto {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.aboutName {
+    margin: 0;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 1.25rem;
+    color: var(--neutral-900);
+}
+
+.aboutRole {
+    margin: 0.125rem 0 0;
+    font-size: 0.875rem;
+    color: var(--neutral-500);
+}
+
+.aboutText {
+    margin: 0 0 0.875rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--neutral-700);
+}
+
+.aboutLink {
+    font-weight: 600;
+    color: var(--primary-blue);
+    text-decoration: none;
+}
+
+.aboutLink:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Tablet and phone: one column ---------- */
+@media (max-width: 900px) {
+    .leadGrid,
+    .columns,
+    .columnsSidebarOnly,
+    .sidebarWide {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .leadGrid {
+        gap: 1.5rem;
+    }
+
+    .leadTitle {
+        font-size: 1.875rem;
+    }
+}
+
+@media (max-width: 560px) {
+    .main {
+        padding-top: 1.5rem;
+    }
+
+    .leadTitle {
+        font-size: 1.625rem;
+    }
+
+    .cardInner {
+        flex-direction: column;
+        gap: 0.875rem;
+    }
+
+    .cardImage {
+        flex-basis: auto;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 3 / 2;
+    }
+
+    .cardTitle {
+        font-size: 1.3125rem;
+    }
+}

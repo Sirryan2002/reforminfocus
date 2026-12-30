@@ -1,52 +1,78 @@
-import { useEffect, useState } from 'react';
+import type { GetServerSideProps } from 'next';
 import Head from 'next/head';
 import Link from 'next/link';
 import Navbar from '@/components/navbar';
 import SEOHead from '@/components/SEOHead';
-import type { Article, Tag } from '@/types';
+import SubscribeCTA from '@/components/SubscribeCTA';
+import { supabase } from '@/lib/supabase';
 import { serializeJsonLd } from '@/lib/jsonLd';
+import styles from '@/styles/Home.module.css';
 
-type ArticleWithTags = Article & {
-  tags?: Tag[];
+/** What the homepage needs from each article. */
+type HomeArticle = {
+  id: number;
+  slug: string | null;
+  title: string;
+  excerpt: string;
+  featured_image_url: string | null;
+  published_at: string | null;
+  read_time_minutes: number | null;
+  article_type: string | null;
+  pinned: boolean;
+  author_name: string | null;
+  authors: string[];
+  label: string | null;
 };
 
-export default function Home() {
-  const [articles, setArticles] = useState<ArticleWithTags[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+interface HomeProps {
+  lead: HomeArticle | null;
+  recent: HomeArticle[];
+  loadFailed: boolean;
+}
 
-  useEffect(() => {
-    const fetchArticles = async () => {
-      try {
-        const res = await fetch('/api/getArticles');
-        if (!res.ok) {
-          throw new Error('Failed to fetch articles');
-        }
-        const response = await res.json();
-        setArticles(response.data || []);
-      } catch (err) {
-        console.error('Error fetching articles:', err);
-        setError('Failed to load articles');
-      } finally {
-        setLoading(false);
-      }
-    };
+const TYPE_LABELS: Record<string, string> = {
+  topic: 'Analysis',
+  research: 'Research',
+  opinion: 'Opinion',
+  understanding: 'Explainer',
+};
 
-    fetchArticles();
-  }, []);
+const AUTHOR_PHOTO = '/images/ryan-longo.jpg';
 
-  const pinnedArticle = articles.find(a => a.pinned);
-  const regularArticles = articles.filter(a => !a.pinned);
+// Fixed time zone so the date is the same on the server and in the browser.
+function formatDate(dateString: string | null): string {
+  if (!dateString) return '';
+  return new Date(dateString).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'America/Detroit',
+  });
+}
 
-  const formatDate = (dateString: string | null) => {
-    if (!dateString) return '';
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  };
+function articleUrl(article: HomeArticle): string {
+  return article.slug ? `/articles/${article.slug}` : `/article/${article.id}`;
+}
 
+function bylineNames(article: HomeArticle): string {
+  if (article.authors.length > 0) return article.authors.join(' and ');
+  return article.author_name || '';
+}
+
+function ArticleMeta({ article }: { article: HomeArticle }) {
+  const byline = bylineNames(article);
+  return (
+    <div className={styles.meta}>
+      {byline && <span className={styles.metaAuthor}>By {byline}</span>}
+      {article.published_at && (
+        <time dateTime={article.published_at}>{formatDate(article.published_at)}</time>
+      )}
+      {article.read_time_minutes ? <span>{article.read_time_minutes} min read</span> : null}
+    </div>
+  );
+}
+
+export default function Home({ lead, recent, loadFailed }: HomeProps) {
   // Structured data for homepage
   const organizationSchema = {
     "@context": "https://schema.org",
@@ -102,349 +128,164 @@ export default function Home() {
 
       <Navbar />
 
-      {/* Hero Section */}
-      <header
-        role="banner"
-        aria-label="Site hero"
-        style={{
-          backgroundColor: 'var(--neutral-900)',
-          color: 'var(--white)',
-          padding: '4rem 1rem',
-          textAlign: 'center',
-        }}
-      >
-        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-          <h1
-            style={{
-              fontSize: '3rem',
-              marginBottom: '1rem',
-              fontFamily: "'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif",
-            }}
+      <div className={styles.banner}>
+        <h1 className={styles.visuallyHidden}>Reform in Focus</h1>
+        <p>Exploring K-12 education reform across Michigan</p>
+      </div>
+
+      <main id="main-content" className={styles.main}>
+        {loadFailed && <p className={styles.empty}>Articles couldn&rsquo;t be loaded. Please try again shortly.</p>}
+
+        {!loadFailed && !lead && <p className={styles.empty}>The first article is on its way.</p>}
+
+        {lead && <LeadArticle article={lead} />}
+
+        <div className={recent.length > 0 ? styles.columns : `${styles.columns} ${styles.columnsSidebarOnly}`}>
+          {recent.length > 0 && (
+            <section aria-labelledby="recent-heading">
+              <h2 id="recent-heading" className={styles.sectionHeading}>Recent articles</h2>
+              <div className={styles.list}>
+                {recent.map((article) => (
+                  <ArticleCard key={article.id} article={article} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          <aside
+            className={recent.length > 0 ? styles.sidebar : styles.sidebarWide}
+            aria-label="Subscribe and about the author"
           >
-            Reform in Focus
-          </h1>
-          <p style={{ fontSize: '1.25rem', lineHeight: '1.7', color: 'var(--neutral-300)' }}>
-            Exploring K-12 education reform across Michigan
-          </p>
-          <p style={{ fontSize: '1.125rem', marginTop: '1rem', color: 'var(--neutral-400)' }}>
-            Connecting policy initiatives to show how they relate and where they&rsquo;re heading long-term
-          </p>
+            <SubscribeCTA variant="sidebar" />
+            <AboutAuthor />
+          </aside>
         </div>
-      </header>
-
-      {/* Main Content */}
-      <main id="main-content" className="container" style={{ maxWidth: '1200px', margin: '0 auto', padding: '3rem 1rem' }}>
-        {loading && (
-          <div className="loading-container">
-            <div className="loading-spinner"></div>
-            <p>Loading articles...</p>
-          </div>
-        )}
-
-        {error && (
-          <div style={{ textAlign: 'center', color: 'var(--accent-red)' }}>
-            <p>{error}</p>
-          </div>
-        )}
-
-        {!loading && !error && (
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '3rem' }}>
-            {/* Main Column */}
-            <div>
-              {/* Featured Article */}
-              {pinnedArticle && (
-                <section style={{ marginBottom: '3rem' }}>
-                  <h2
-                    style={{
-                      fontSize: '1.5rem',
-                      marginBottom: '1.5rem',
-                      fontFamily: "'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif",
-                    }}
-                  >
-                    Featured
-                  </h2>
-                  <FeaturedArticleCard article={pinnedArticle} />
-                </section>
-              )}
-
-              {/* Latest Articles */}
-              <section>
-                <h2
-                  style={{
-                    fontSize: '1.5rem',
-                    marginBottom: '1.5rem',
-                    fontFamily: "'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif",
-                  }}
-                >
-                  Latest Articles
-                </h2>
-                {regularArticles.length === 0 ? (
-                  <p style={{ color: 'var(--neutral-600)' }}>No articles available yet.</p>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-                    {regularArticles.map((article) => (
-                      <ArticleCard key={article.id} article={article} formatDate={formatDate} />
-                    ))}
-                  </div>
-                )}
-              </section>
-            </div>
-
-            {/* Sidebar */}
-            <aside>
-              {/* New to Reform CTA */}
-              <div
-                style={{
-                  backgroundColor: 'var(--primary-blue)',
-                  color: 'var(--white)',
-                  padding: '2rem',
-                  borderRadius: '8px',
-                  marginBottom: '2rem',
-                }}
-              >
-                <h3
-                  style={{
-                    fontSize: '1.25rem',
-                    marginBottom: '1rem',
-                    fontFamily: "'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif",
-                  }}
-                >
-                  New to Reform?
-                </h3>
-                <p style={{ marginBottom: '1.5rem', lineHeight: '1.6' }}>
-                  Start with our explainer guides to understand Michigan&rsquo;s education reform landscape.
-                </p>
-                <Link
-                  href="/understanding-reform"
-                  style={{
-                    display: 'inline-block',
-                    padding: '0.75rem 1.5rem',
-                    backgroundColor: 'var(--white)',
-                    color: 'var(--primary-blue)',
-                    textDecoration: 'none',
-                    borderRadius: '6px',
-                    fontWeight: 'bold',
-                  }}
-                >
-                  Get Started
-                </Link>
-              </div>
-
-              {/* Topics CTA */}
-              <div
-                style={{
-                  border: '1px solid var(--neutral-200)',
-                  padding: '2rem',
-                  borderRadius: '8px',
-                  marginBottom: '2rem',
-                }}
-              >
-                <h3
-                  style={{
-                    fontSize: '1.25rem',
-                    marginBottom: '1rem',
-                    fontFamily: "'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif",
-                  }}
-                >
-                  Explore by Topic
-                </h3>
-                <p style={{ color: 'var(--neutral-600)', marginBottom: '1.5rem', lineHeight: '1.6' }}>
-                  Browse articles organized by policy area.
-                </p>
-                <Link
-                  href="/topics"
-                  style={{
-                    display: 'inline-block',
-                    color: 'var(--primary-blue)',
-                    textDecoration: 'none',
-                    fontWeight: 'bold',
-                  }}
-                >
-                  View Topics →
-                </Link>
-              </div>
-
-              {/* Subscribe CTA */}
-              <div
-                style={{
-                  backgroundColor: 'var(--neutral-100)',
-                  padding: '2rem',
-                  borderRadius: '8px',
-                }}
-              >
-                <h3
-                  style={{
-                    fontSize: '1.25rem',
-                    marginBottom: '1rem',
-                    fontFamily: "'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif",
-                  }}
-                >
-                  Stay Informed
-                </h3>
-                <p style={{ color: 'var(--neutral-600)', marginBottom: '1.5rem', lineHeight: '1.6' }}>
-                  Get an email when a new article is published.
-                </p>
-                <Link
-                  href="/subscribe"
-                  style={{
-                    display: 'inline-block',
-                    color: 'var(--primary-blue)',
-                    textDecoration: 'none',
-                    fontWeight: 'bold',
-                  }}
-                >
-                  Subscribe →
-                </Link>
-              </div>
-            </aside>
-          </div>
-        )}
       </main>
     </>
   );
 }
 
-function FeaturedArticleCard({ article }: { article: ArticleWithTags }) {
-  const articleUrl = article.slug ? `/articles/${article.slug}` : `/article/${article.id}`;
-
+function LeadArticle({ article }: { article: HomeArticle }) {
   return (
-    <Link href={articleUrl} style={{ textDecoration: 'none', color: 'inherit' }}>
-      <div
-        style={{
-          border: '2px solid var(--primary-blue)',
-          borderRadius: '8px',
-          overflow: 'hidden',
-          backgroundColor: 'var(--white)',
-          transition: 'all 0.2s ease',
-        }}
-      >
-        {article.featured_image_url && (
-          <div style={{ width: '100%', height: '300px', overflow: 'hidden' }}>
-            <img
-              src={article.featured_image_url}
-              alt={article.title}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-              }}
-            />
-          </div>
-        )}
-        <div style={{ padding: '2rem' }}>
-          <span
-            style={{
-              display: 'inline-block',
-              fontSize: '0.75rem',
-              padding: '0.25rem 0.75rem',
-              backgroundColor: 'var(--primary-blue)',
-              color: 'var(--white)',
-              borderRadius: '4px',
-              marginBottom: '1rem',
-              textTransform: 'uppercase',
-              fontWeight: 'bold',
-            }}
-          >
-            Featured
-          </span>
-          <h3
-            style={{
-              fontSize: '2rem',
-              marginBottom: '1rem',
-              fontFamily: "'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif",
-            }}
-          >
-            {article.title}
-          </h3>
-          <p style={{ color: 'var(--neutral-700)', lineHeight: '1.7', fontSize: '1.125rem' }}>
-            {article.excerpt}
-          </p>
-        </div>
-      </div>
-    </Link>
-  );
-}
-
-function ArticleCard({
-  article,
-  formatDate,
-}: {
-  article: ArticleWithTags;
-  formatDate: (date: string | null) => string;
-}) {
-  const articleUrl = article.slug ? `/articles/${article.slug}` : `/article/${article.id}`;
-
-  return (
-    <article
-      style={{
-        borderBottom: '1px solid var(--neutral-200)',
-        paddingBottom: '1.5rem',
-      }}
-    >
-      <Link href={articleUrl} style={{ textDecoration: 'none', color: 'inherit' }}>
-        <div style={{ display: 'flex', gap: '1.5rem' }}>
+    <article className={styles.lead}>
+      <Link href={articleUrl(article)} className={styles.cardLink}>
+        <div className={article.featured_image_url ? styles.leadGrid : styles.leadGridNoImage}>
           {article.featured_image_url && (
-            <div
-              style={{
-                width: '200px',
-                minWidth: '200px',
-                height: '133px',
-                overflow: 'hidden',
-                borderRadius: '4px',
-              }}
-            >
-              <img
-                src={article.featured_image_url}
-                alt={article.title}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                }}
-              />
-            </div>
+            <img src={article.featured_image_url} alt="" className={styles.leadImage} />
           )}
-          <div style={{ flex: 1 }}>
-            {article.article_type && (
-              <span
-                style={{
-                  display: 'inline-block',
-                  fontSize: '0.75rem',
-                  padding: '0.25rem 0.5rem',
-                  backgroundColor: 'var(--neutral-100)',
-                  color: 'var(--neutral-700)',
-                  borderRadius: '4px',
-                  marginBottom: '0.5rem',
-                  textTransform: 'uppercase',
-                  fontWeight: 'bold',
-                }}
-              >
-                {article.article_type}
-              </span>
-            )}
-            <h3
-              style={{
-                fontSize: '1.5rem',
-                marginBottom: '0.5rem',
-                fontFamily: "'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif",
-                color: 'var(--neutral-900)',
-              }}
-            >
-              {article.title}
-            </h3>
-            <div style={{ display: 'flex', gap: '1rem', fontSize: '0.875rem', color: 'var(--neutral-500)', marginBottom: '0.75rem' }}>
-              {article.published_at && <span>{formatDate(article.published_at)}</span>}
-              {article.read_time_minutes && (
-                <>
-                  <span>•</span>
-                  <span>{article.read_time_minutes} min read</span>
-                </>
-              )}
-            </div>
-            <p style={{ color: 'var(--neutral-700)', lineHeight: '1.6' }}>{article.excerpt}</p>
+          <div>
+            {article.label && <span className={styles.badge}>{article.label}</span>}
+            <h2 className={styles.leadTitle}>{article.title}</h2>
+            <p className={styles.leadExcerpt}>{article.excerpt}</p>
+            <ArticleMeta article={article} />
           </div>
         </div>
       </Link>
     </article>
   );
 }
+
+function ArticleCard({ article }: { article: HomeArticle }) {
+  return (
+    <article className={styles.card}>
+      <Link href={articleUrl(article)} className={styles.cardLink}>
+        <div className={styles.cardInner}>
+          {article.featured_image_url && (
+            <img src={article.featured_image_url} alt="" className={styles.cardImage} />
+          )}
+          <div className={styles.cardBody}>
+            {article.label && <span className={styles.badgeQuiet}>{article.label}</span>}
+            <h3 className={styles.cardTitle}>{article.title}</h3>
+            <ArticleMeta article={article} />
+            <p className={styles.cardExcerpt}>{article.excerpt}</p>
+          </div>
+        </div>
+      </Link>
+    </article>
+  );
+}
+
+function AboutAuthor() {
+  return (
+    <section className={styles.about} aria-labelledby="about-heading">
+      <h2 id="about-heading" className={styles.aboutHeading}>About the author</h2>
+      <div className={styles.aboutPerson}>
+        <img src={AUTHOR_PHOTO} alt="" className={styles.aboutPhoto} />
+        <div>
+          <p className={styles.aboutName}>Ryan Longo</p>
+          <p className={styles.aboutRole}>Writer, Reform in Focus</p>
+        </div>
+      </div>
+      <p className={styles.aboutText}>
+        Ryan has spent more than five years researching and writing about Michigan education policy and
+        school finance. He is a data analyst at Michigan Virtual and holds degrees in economics and social
+        relations &amp; policy from Michigan State University.
+      </p>
+      <Link href="/about" className={styles.aboutLink}>More about Ryan →</Link>
+    </section>
+  );
+}
+
+const ARTICLE_FIELDS =
+  'id, slug, title, excerpt, featured_image_url, published_at, read_time_minutes, article_type, pinned, author_name';
+
+export const getServerSideProps: GetServerSideProps<HomeProps> = async ({ res }) => {
+  const { data, error } = await supabase
+    .from('articles')
+    .select(ARTICLE_FIELDS)
+    .eq('published', true)
+    .order('published_at', { ascending: false })
+    .limit(10);
+
+  if (error || !data) {
+    console.error('Error loading homepage articles:', error);
+    return { props: { lead: null, recent: [], loadFailed: true } };
+  }
+
+  type Row = Omit<HomeArticle, 'authors' | 'label'>;
+  const rows = data as Row[];
+  const ids = rows.map((row) => row.id);
+
+  // Author names and the first tag of each article, in two queries.
+  const authorsByArticle = new Map<number, string[]>();
+  const tagByArticle = new Map<number, string>();
+  if (ids.length > 0) {
+    const [{ data: authorLinks, error: authorError }, { data: tagLinks, error: tagError }] = await Promise.all([
+      supabase
+        .from('article_authors')
+        .select('article_id, author_order, authors (name)')
+        .in('article_id', ids)
+        .order('author_order', { ascending: true }),
+      supabase.from('article_tags').select('article_id, tags (name)').in('article_id', ids),
+    ]);
+    if (authorError) console.error('Error loading homepage authors:', authorError);
+    if (tagError) console.error('Error loading homepage tags:', tagError);
+
+    for (const link of (authorLinks ?? []) as Array<{ article_id: number; authors: { name: string } | null }>) {
+      if (!link.authors) continue;
+      authorsByArticle.set(link.article_id, [...(authorsByArticle.get(link.article_id) ?? []), link.authors.name]);
+    }
+    const tagNames = new Map<number, string[]>();
+    for (const link of (tagLinks ?? []) as Array<{ article_id: number; tags: { name: string } | null }>) {
+      if (link.tags) tagNames.set(link.article_id, [...(tagNames.get(link.article_id) ?? []), link.tags.name]);
+    }
+    for (const [articleId, names] of tagNames) {
+      tagByArticle.set(articleId, [...names].sort((a, b) => a.localeCompare(b))[0]);
+    }
+  }
+
+  const articles: HomeArticle[] = rows.map((row) => ({
+    ...row,
+    authors: authorsByArticle.get(row.id) ?? [],
+    // Badge: the article's topic (first tag), otherwise its type.
+    label: tagByArticle.get(row.id) ?? (row.article_type ? TYPE_LABELS[row.article_type] ?? null : null),
+  }));
+
+  // The lead is the pinned article, or else the newest one.
+  const lead = articles.find((article) => article.pinned) ?? articles[0] ?? null;
+  const recent = articles.filter((article) => article !== lead);
+
+  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+
+  return { props: { lead, recent, loadFailed: false } };
+};
