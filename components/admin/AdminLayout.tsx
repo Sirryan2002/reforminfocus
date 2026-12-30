@@ -44,7 +44,11 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
   ];
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: 'var(--neutral-50)' }}>
+    // overflowX 'clip' (not 'hidden') keeps anything too wide from making the
+    // page scroll sideways, which slid the content under the fixed sidebar when
+    // a double-click selected text. Unlike 'hidden' it can't be scrolled and
+    // doesn't stop the editor toolbar from sticking.
+    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: 'var(--neutral-50)', overflowX: 'clip' }}>
       {/* Sidebar */}
       <aside style={{
         width: sidebarOpen ? '250px' : '70px',
@@ -177,6 +181,9 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
       {/* Main Content */}
       <main style={{
         flex: 1,
+        // Without min-width: 0 a wide child (a long link, the editor) could
+        // stretch the page past the window and under the fixed sidebar.
+        minWidth: 0,
         marginLeft: sidebarOpen ? '250px' : '70px',
         padding: '2rem',
         transition: 'margin-left 0.3s ease'

@@ -10,6 +10,7 @@ import SEOHead from '@/components/SEOHead';
 import AuthorByline, { AuthorBylineLegacy } from '@/components/AuthorByline';
 import ArticleTags from '@/components/TagBadge';
 import AIDisclosure from '@/components/AIDisclosure';
+import SubscribeCTA from '@/components/SubscribeCTA';
 import ArticleSources from '@/components/ArticleSources';
 import ArticleCorrections from '@/components/ArticleCorrections';
 import type { Json } from '@/types/database';
@@ -222,6 +223,8 @@ function ArticlePreviewPage() {
           {article.tags.length > 0 && <ArticleTags tags={article.tags} />}
 
           <AIDisclosure text={article.ai_disclosure} />
+
+          <SubscribeCTA />
         </Article>
       )}
     </>

@@ -7,6 +7,7 @@ import AuthorByline, { AuthorBylineLegacy } from "@/components/AuthorByline";
 import ShareButtons from "@/components/ShareButtons";
 import ArticleTags from "@/components/TagBadge";
 import AIDisclosure from "@/components/AIDisclosure";
+import SubscribeCTA from "@/components/SubscribeCTA";
 import ArticleSources from "@/components/ArticleSources";
 import ArticleCorrections from "@/components/ArticleCorrections";
 import { cleanSources, isSafeUrl } from "@/lib/articleSources";
@@ -198,6 +199,8 @@ export default function Page({ article, error }: ArticlePageProps) {
                 )}
 
                 <AIDisclosure text={article.ai_disclosure} />
+
+                <SubscribeCTA />
             </Article>
 
             <RelatedArticles articleId={article.id} />
