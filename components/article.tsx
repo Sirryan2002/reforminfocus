@@ -2,6 +2,7 @@ import React, { JSX } from 'react';
 import Image from 'next/image';
 import { Interweave, Node as InterweaveNode } from 'interweave';
 import type { Article } from '@/types';
+import ArticleNote from '@/components/ArticleNote';
 
 // Legacy type for backward compatibility
 export type articleType = {
@@ -58,7 +59,8 @@ export const ArticleHeader = ({ title, subtitle }: { title: string, subtitle: st
 }
 
 /**
- * Builds an Interweave transform that adds anchor IDs and links to headings.
+ * Builds an Interweave transform that adds anchor IDs and links to headings,
+ * and turns noted phrases into <ArticleNote>.
  * Each article render gets its own counter so duplicate headings become
  * "intro", "intro-2", ... (like Wikipedia) without sharing state between requests.
  */
@@ -67,6 +69,16 @@ function makeHeadingTransform() {
 
   return function transformHeadings(node: HTMLElement, children: InterweaveNode[]): React.ReactNode {
     const tagName = node.tagName.toLowerCase();
+
+    // Phrases with a note become a * the reader can tap (see lib/noteMark.ts).
+    const note = node.getAttribute('data-note');
+    if (tagName === 'span' && note) {
+        return (
+            <ArticleNote note={note}>
+                {children.filter((child): child is Exclude<InterweaveNode, null> => child !== null)}
+            </ArticleNote>
+        );
+    }
 
     // Only process heading elements
     if (!['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].includes(tagName)) {

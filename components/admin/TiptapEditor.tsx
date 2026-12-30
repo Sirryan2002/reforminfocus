@@ -1,6 +1,7 @@
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import FigureImage from '@/lib/figureImage';
+import NoteMark from '@/lib/noteMark';
 import Placeholder from '@tiptap/extension-placeholder';
 import { useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -55,6 +56,7 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
           },
         },
       }),
+      NoteMark,
       FigureImage.configure({
         HTMLAttributes: {
           class: 'editor-image',
@@ -69,6 +71,29 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
       onChange(editor.getHTML());
     },
   });
+
+  // Attach an aside to the selected words; readers see a * they can tap to read it.
+  const editNote = useCallback(() => {
+    if (!editor) return;
+    const inNote = editor.isActive('note');
+    if (editor.state.selection.empty && !inNote) {
+      window.alert('Select the words the note is about first, then press Note.');
+      return;
+    }
+
+    const current = editor.getAttributes('note').note || '';
+    const text = window.prompt(
+      'Note shown when readers tap the * after the selected words. Leave empty to remove it.',
+      current
+    );
+    if (text === null) return;
+
+    if (text.trim()) {
+      editor.chain().focus().setNote(text.trim()).run();
+    } else if (inNote) {
+      editor.chain().focus().unsetNote().run();
+    }
+  }, [editor]);
 
   const addLink = useCallback(() => {
     if (!editor) return;
@@ -194,9 +219,15 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
   }
 
   return (
-    <div style={{ border: '1px solid var(--neutral-300)', borderRadius: '6px', overflow: 'hidden' }}>
-      {/* Toolbar */}
+    // No overflow: hidden here: it would stop the toolbar from sticking.
+    <div style={{ border: '1px solid var(--neutral-300)', borderRadius: '6px' }}>
+      {/* Toolbar: stays at the top of the window while you scroll through a long article */}
       <div style={{
+        position: 'sticky',
+        top: 0,
+        zIndex: 10,
+        borderRadius: '6px 6px 0 0',
+        boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)',
         padding: '0.5rem',
         backgroundColor: 'var(--neutral-50)',
         borderBottom: '1px solid var(--neutral-300)',
@@ -312,6 +343,13 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
             🚫 Unlink
           </MenuButton>
         )}
+        <MenuButton
+          onClick={editNote}
+          active={editor.isActive('note')}
+          title="Add or edit a note on the selected words (readers tap a * to read it)"
+        >
+          * Note
+        </MenuButton>
         <MenuButton
           onClick={addImageFromFile}
           active={false}

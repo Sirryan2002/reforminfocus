@@ -205,6 +205,22 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
+/* Noted phrases (lib/noteMark.ts): dotted underline and the * readers will see */
+.ProseMirror span[data-note] {
+  text-decoration: underline dotted var(--primary-blue);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.ProseMirror span[data-note]::after {
+  content: '*';
+  color: var(--primary-blue);
+  font-weight: 700;
+  font-size: 0.8em;
+  vertical-align: super;
+  line-height: 0;
+}
+
 /* Captioned images (lib/figureImage.ts) */
 .ProseMirror figure {
   margin: 1.5rem 0;

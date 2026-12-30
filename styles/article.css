@@ -78,6 +78,79 @@
 }
 
 /* AI disclosure - collapsed note at the end of an article */
+/* Notes: a * after a phrase that opens an aside (components/ArticleNote.tsx) */
+.article-note__anchor {
+    position: relative;
+}
+
+.article-note__marker {
+    font: inherit;
+    font-size: 0.8em;
+    font-weight: 700;
+    line-height: 0;
+    vertical-align: super;
+    color: var(--primary-blue);
+    background: none;
+    border: none;
+    padding: 0 0.15em;
+    margin-left: 0.05em;
+    cursor: pointer;
+}
+
+.article-note__marker:hover,
+.article-note__marker[aria-expanded="true"] {
+    color: var(--primary-blue-dark);
+}
+
+.article-note__marker:focus-visible {
+    outline: 2px solid var(--primary-blue);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+.article-note__popover {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 50%;
+    transform: translateX(calc(-50% + var(--note-shift, 0px)));
+    z-index: 20;
+    display: block;
+    width: min(20rem, calc(100vw - 1.5rem));
+    padding: 0.75rem 0.875rem;
+    background-color: var(--white);
+    border: 1px solid var(--neutral-300);
+    border-top: 2px solid var(--neutral-900);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 0.875rem;
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1.55;
+    text-align: left;
+    color: var(--neutral-800);
+    white-space: normal;
+}
+
+.article-note__popover[hidden] {
+    display: none;
+}
+
+.article-note__print {
+    display: none;
+}
+
+@media print {
+    .article-note__anchor {
+        display: none;
+    }
+
+    .article-note__print {
+        display: inline;
+        font-size: 0.9em;
+        color: #444;
+    }
+}
+
 /* Corrections: dated notes right after the article text */
 .article-corrections {
     margin: 2rem 0 0;
