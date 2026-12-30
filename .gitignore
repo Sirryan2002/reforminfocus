@@ -44,10 +44,25 @@ next-env.d.ts
 # documentation (internal use only)
 /dev_docs/
 
-/.claude/
-
 # local data analysis (not part of the site)
 /data-analysis/
 
-# Claude Code instructions (local only)
+# AI coding assistant files (local only)
+.claude/
 /CLAUDE.md
+/AGENTS.md
+
+# local tooling and OS / editor files
+/.swc/
+.vscode/
+.idea/
+Thumbs.db
+*.log
+__pycache__/
+.venv/
+/supabase/.temp/
+
+# database dumps (backups are encrypted and stored outside the repo)
+*.dump
+*.sql.gz
+*.gpg

@@ -5,6 +5,7 @@ import { withAuth } from '@/lib/withAuth';
 import AdminLayout from '@/components/admin/AdminLayout';
 import TiptapEditor from '@/components/admin/TiptapEditor';
 import AuthorSelector from '@/components/admin/AuthorSelector';
+import TagSelector, { saveArticleTags } from '@/components/admin/TagSelector';
 import AIDisclosureField from '@/components/admin/AIDisclosureField';
 import SourcesField from '@/components/admin/SourcesField';
 import CorrectionsField from '@/components/admin/CorrectionsField';
@@ -41,6 +42,7 @@ function EditArticlePage() {
     corrections: [] as ArticleCorrection[],
   });
   const [selectedAuthorIds, setSelectedAuthorIds] = useState<number[]>([]);
+  const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
   const [status, setStatus] = useState<'loading' | 'idle' | 'saving' | 'error'>('loading');
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -97,6 +99,13 @@ function EditArticlePage() {
           // Authors table might not exist yet, continue without authors
           console.log('Authors not available:', authorErr);
         }
+
+        const { data: tagLinks, error: tagError } = await supabase
+          .from('article_tags')
+          .select('tag_id')
+          .eq('article_id', articleData.id);
+        if (tagError) console.error('Error loading article tags:', tagError);
+        setSelectedTagIds(((tagLinks ?? []) as Array<{ tag_id: number }>).map(link => link.tag_id));
 
         setStatus('idle');
       } catch (error) {
@@ -198,6 +207,12 @@ function EditArticlePage() {
       } catch (authorErr) {
         // Authors table might not exist yet, continue without saving authors
         console.log('Authors not available:', authorErr);
+      }
+
+      if (!(await saveArticleTags(parseInt(id as string), selectedTagIds))) {
+        setStatus('error');
+        setErrorMessage('The article was saved, but its tags could not be. Try saving again.');
+        return;
       }
 
       // Redirect to article list
@@ -442,6 +457,11 @@ function EditArticlePage() {
             />
           </div>
 
+          {/* Tags */}
+          <div style={{ marginBottom: '1.5rem' }}>
+            <TagSelector selectedTagIds={selectedTagIds} onChange={setSelectedTagIds} />
+          </div>
+
           {/* Excerpt */}
           <div style={{ marginBottom: '1.5rem' }}>
             <label
@@ -571,7 +591,7 @@ function EditArticlePage() {
           )}
 
           {/* Action Buttons */}
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'space-between' }}>
             <div>
               <button
                 type="button"
@@ -591,7 +611,7 @@ function EditArticlePage() {
                 Delete
               </button>
             </div>
-            <div style={{ display: 'flex', gap: '1rem' }}>
+            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 onClick={() => openPreview(String(id), {
@@ -601,6 +621,7 @@ function EditArticlePage() {
                   featured_image_url: formData.featured_image_url || null,
                   author_name: formData.author_name,
                   author_ids: selectedAuthorIds,
+                  tag_ids: selectedTagIds,
                   ai_disclosure: formData.ai_disclosure,
                   sources: formData.sources,
                   corrections: formData.corrections,

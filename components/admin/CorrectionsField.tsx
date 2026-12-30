@@ -28,7 +28,9 @@ export default function CorrectionsField({ value, onChange }: CorrectionsFieldPr
   };
 
   return (
-    <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
+    // minWidth 0: a fieldset is otherwise as wide as its longest unbreakable
+    // line (a long link), which pushed the editor past the page frame.
+    <fieldset style={{ border: 'none', padding: 0, margin: 0, minWidth: 0 }}>
       <legend style={{ fontWeight: 600, color: 'var(--neutral-800)', marginBottom: '0.5rem' }}>
         Corrections
       </legend>

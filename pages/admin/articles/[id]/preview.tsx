@@ -42,6 +42,12 @@ async function fetchAuthorsByIds(ids: number[]): Promise<AuthorSummary[]> {
   return ids.map((id) => byId.get(id)).filter((a): a is AuthorSummary => Boolean(a));
 }
 
+async function fetchTagsByIds(ids: number[]): Promise<Tag[]> {
+  if (ids.length === 0) return [];
+  const { data } = await supabase.from('tags').select('id, name, slug, description, color').in('id', ids);
+  return ((data as Tag[] | null) ?? []).sort((a, b) => a.name.localeCompare(b.name));
+}
+
 /**
  * Shows an article, draft or published, as readers would see it. Only admins
  * can open it, and drafts load because row level security lets admins read them.
@@ -101,6 +107,7 @@ function ArticlePreviewPage() {
 
       if (snapshot) {
         authors = await fetchAuthorsByIds(snapshot.author_ids);
+        if (snapshot.tag_ids) tags = await fetchTagsByIds(snapshot.tag_ids);
       }
 
       setShowingUnsaved(Boolean(snapshot));

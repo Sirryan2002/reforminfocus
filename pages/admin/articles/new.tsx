@@ -6,6 +6,7 @@ import AdminLayout from '@/components/admin/AdminLayout';
 import TiptapEditor from '@/components/admin/TiptapEditor';
 import ImageUploader from '@/components/admin/ImageUploader';
 import AuthorSelector from '@/components/admin/AuthorSelector';
+import TagSelector, { saveArticleTags } from '@/components/admin/TagSelector';
 import AIDisclosureField from '@/components/admin/AIDisclosureField';
 import SourcesField from '@/components/admin/SourcesField';
 import { cleanSources, type ArticleSource } from '@/lib/articleSources';
@@ -37,6 +38,7 @@ function NewArticlePage() {
   const [showImageGuidelines, setShowImageGuidelines] = useState(false);
   const [showSEOSection, setShowSEOSection] = useState(false);
   const [selectedAuthorIds, setSelectedAuthorIds] = useState<number[]>([]);
+  const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
 
   const generateSlug = (title: string) => {
     return title
@@ -126,6 +128,14 @@ function NewArticlePage() {
           console.error('Error saving authors:', authorError);
           // Don't throw - article was created successfully
         }
+      }
+
+      if (newArticle && selectedTagIds.length > 0 && !(await saveArticleTags(newArticle.id, selectedTagIds))) {
+        // The article exists now, so send the editor to it to retry the tags there.
+        setStatus('error');
+        setErrorMessage('The article was saved, but its tags could not be. Opening it so you can add them again.');
+        router.push(`/admin/articles/${newArticle.id}/edit`);
+        return;
       }
 
       // Redirect to article list or edit page
@@ -289,6 +299,11 @@ function NewArticlePage() {
               legacyAuthorName={formData.author_name}
               onLegacyAuthorNameChange={(name) => setFormData({ ...formData, author_name: name })}
             />
+          </div>
+
+          {/* Tags */}
+          <div style={{ marginBottom: '1.5rem' }}>
+            <TagSelector selectedTagIds={selectedTagIds} onChange={setSelectedTagIds} />
           </div>
 
           {/* Excerpt */}
@@ -544,7 +559,7 @@ function NewArticlePage() {
           )}
 
           {/* Action Buttons */}
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
+          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
             <button
               type="button"
               onClick={() => openPreview('new', {
@@ -554,6 +569,7 @@ function NewArticlePage() {
                 featured_image_url: formData.featured_image_url || null,
                 author_name: formData.author_name,
                 author_ids: selectedAuthorIds,
+                tag_ids: selectedTagIds,
                 ai_disclosure: formData.ai_disclosure,
                 sources: formData.sources,
                 corrections: [],

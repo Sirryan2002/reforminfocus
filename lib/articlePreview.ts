@@ -11,6 +11,7 @@ export type PreviewSnapshot = {
   featured_image_url: string | null;
   author_name: string;
   author_ids: number[];
+  tag_ids?: number[];
   ai_disclosure: string;
   sources: ArticleSource[];
   corrections: ArticleCorrection[];

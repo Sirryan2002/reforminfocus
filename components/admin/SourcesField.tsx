@@ -89,7 +89,9 @@ export default function SourcesField({ value, onChange }: SourcesFieldProps) {
   const allOpen = value.length > 0 && value.every((_, i) => open.has(i));
 
   return (
-    <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
+    // minWidth 0: a fieldset is otherwise as wide as its longest unbreakable
+    // line (a long link), which pushed the editor past the page frame.
+    <fieldset style={{ border: 'none', padding: 0, margin: 0, minWidth: 0 }}>
       <legend style={{ fontWeight: 600, color: 'var(--neutral-800)', marginBottom: '0.5rem' }}>
         Sources{value.length > 0 && <span style={{ fontWeight: 400, color: 'var(--neutral-500)' }}> ({value.length})</span>}
       </legend>
