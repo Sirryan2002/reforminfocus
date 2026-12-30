@@ -1,8 +1,9 @@
-import { useEditor, EditorContent } from '@tiptap/react';
+import { useEditor, useEditorState, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import FigureImage from '@/lib/figureImage';
 import NoteMark from '@/lib/noteMark';
 import Placeholder from '@tiptap/extension-placeholder';
+import { CharacterCount } from '@tiptap/extensions';
 import { useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 
@@ -65,11 +66,21 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
       Placeholder.configure({
         placeholder: 'Start writing your article content here...',
       }),
+      CharacterCount,
     ],
     content,
     onUpdate: ({ editor }) => {
       onChange(editor.getHTML());
     },
+  });
+
+  // Word and character counts, recomputed as the document changes.
+  const counts = useEditorState({
+    editor,
+    selector: ({ editor }) => ({
+      words: editor?.storage.characterCount.words() ?? 0,
+      characters: editor?.storage.characterCount.characters() ?? 0,
+    }),
   });
 
   // Attach an aside to the selected words; readers see a * they can tap to read it.
@@ -437,7 +448,7 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
         alignItems: 'center'
       }}>
         <div>
-          {editor.storage.characterCount?.characters() || 0} characters • {editor.storage.characterCount?.words() || 0} words
+          {(counts?.words ?? 0).toLocaleString()} words • {(counts?.characters ?? 0).toLocaleString()} characters
         </div>
         {editor.isActive('link') && (
           <div style={{ color: 'var(--primary-blue)', fontSize: '0.75rem' }}>

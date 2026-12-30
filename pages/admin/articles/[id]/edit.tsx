@@ -14,6 +14,7 @@ import {
   type ArticleCorrection,
   type ArticleSource,
 } from '@/lib/articleSources';
+import { openPreview } from '@/lib/articlePreview';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
 
@@ -591,6 +592,33 @@ function EditArticlePage() {
               </button>
             </div>
             <div style={{ display: 'flex', gap: '1rem' }}>
+              <button
+                type="button"
+                onClick={() => openPreview(String(id), {
+                  title: formData.title,
+                  excerpt: formData.excerpt,
+                  content: formData.content,
+                  featured_image_url: formData.featured_image_url || null,
+                  author_name: formData.author_name,
+                  author_ids: selectedAuthorIds,
+                  ai_disclosure: formData.ai_disclosure,
+                  sources: formData.sources,
+                  corrections: formData.corrections,
+                })}
+                title="Open a preview of this article, including unsaved changes, in a new tab"
+                style={{
+                  padding: '0.875rem 1.5rem',
+                  backgroundColor: 'var(--white)',
+                  color: 'var(--primary-blue)',
+                  border: '1px solid var(--primary-blue)',
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  fontWeight: '600',
+                  fontSize: '1rem'
+                }}
+              >
+                Preview
+              </button>
               <button
                 type="button"
                 onClick={() => router.push('/admin/articles')}

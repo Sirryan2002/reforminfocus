@@ -296,6 +296,23 @@ function ArticlesListPage() {
                         >
                           ✏️ Edit
                         </button>
+                        {!article.published && (
+                          <button
+                            onClick={() => router.push(`/admin/articles/${article.id}/preview`)}
+                            style={{
+                              padding: '0.5rem 0.75rem',
+                              backgroundColor: 'var(--white)',
+                              border: '1px solid var(--neutral-300)',
+                              borderRadius: '4px',
+                              cursor: 'pointer',
+                              fontSize: '0.75rem',
+                              fontWeight: '600'
+                            }}
+                            title="See how this draft will look to readers"
+                          >
+                            Preview
+                          </button>
+                        )}
                         <button
                           onClick={() => handleTogglePublished(article.id, article.published)}
                           style={{
