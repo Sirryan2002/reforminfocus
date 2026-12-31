@@ -99,6 +99,7 @@ export default function SEOHead({
       <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
       <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
       <link rel="manifest" href="/site.webmanifest" />
+      <link rel="alternate" type="application/rss+xml" title="Reform in Focus" href="/feed.xml" />
     </Head>
   );
 }

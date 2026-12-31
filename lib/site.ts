@@ -1,4 +1,12 @@
-// Site-wide facts used by the footer, legal pages and About page.
+// Site-wide facts used by the footer, legal pages, About page, feeds and llms.txt.
+
+export const SITE_URL = 'https://blog.ryanlongo.net';
+
+export const SITE_NAME = 'Reform in Focus';
+
+export const SITE_TAGLINE = "Plain-language analysis of where Michigan's K-12 education reform is heading.";
+
+export const AUTHOR_NAME = 'Ryan Longo';
 
 export const CONTACT_EMAIL = 'reforminfocus@gmail.com';
 

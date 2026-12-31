@@ -46,6 +46,10 @@ export default function Footer() {
                 <Link href={link.href}>{link.label}</Link>
               </li>
             ))}
+            {/* A plain link: the feed is an XML file, not a page. */}
+            <li>
+              <a href="/feed.xml" type="application/rss+xml">RSS feed</a>
+            </li>
           </ul>
         </div>
 

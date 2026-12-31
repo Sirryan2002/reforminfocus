@@ -141,6 +141,8 @@ export default function ArticlePage({ article, error }: ArticlePageProps) {
 
             {/* JSON-LD Structured Data */}
             <Head>
+                {/* Plain Markdown copy for AI agents (pages/api/article-markdown). */}
+                <link rel="alternate" type="text/markdown" href={`/articles/${article.slug}.md`} />
                 <script
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}

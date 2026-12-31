@@ -45,9 +45,16 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
-  // robots.txt points crawlers at /sitemap.xml; it's generated from the database.
+  // Machine-readable files, generated from the database by API routes.
   async rewrites() {
-    return [{ source: "/sitemap.xml", destination: "/api/sitemap.xml" }];
+    return [
+      { source: "/sitemap.xml", destination: "/api/sitemap.xml" },
+      { source: "/feed.xml", destination: "/api/feed.xml" },
+      { source: "/llms.txt", destination: "/api/llms.txt" },
+      { source: "/.well-known/security.txt", destination: "/api/security.txt" },
+      // Plain Markdown copy of an article, for AI agents: /articles/<slug>.md
+      { source: "/articles/:slug([a-z0-9-]+)\\.md", destination: "/api/article-markdown/:slug" },
+    ];
   },
 };
 
